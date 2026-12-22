@@ -1,0 +1,86 @@
+# System Architecture — NEO NOVA 2.0
+
+## 1. High-Level Architecture (Phase 2 vs. Future Phases)
+
+NEO NOVA 2.0 uses a **modular monolith** backend (`apps/api`) paired with a **Next.js App Router** frontend (`apps/web`). Solid lines represent **Phase 2** components; dashed lines represent **Phases 3–5** modules.
+
+```mermaid
+flowchart TB
+    Browser["Client Browser (Desktop / Mobile)"]
+
+    subgraph Web["apps/web — Next.js App Router (Node.js LTS)"]
+        Pages["Server/Client Pages: Auth, Workspace, Settings (Phase 2)"]
+        Proxy["Same-Origin /api Proxy or Same-Site Subdomain Boundary"]
+        StreamUI["SSE Stream & Citation Renderer (Phase 3–4)"]
+    end
+
+    subgraph API["apps/api — FastAPI Modular Monolith (Python 3.12)"]
+        Middleware["CORS, X-Request-ID, structlog, Error Sanitizer (Phase 2)"]
+        P2Modules["Phase 2 Modules: health, auth, users, conversations"]
+        FutureMods["Future Modules: chat, knowledge, research, agents, memory, connect, analytics"]
+    end
+
+    subgraph Data["Data & Storage"]
+        PG[("PostgreSQL 16 (Phase 2 Core Schema)")]
+        PGVec[("pgvector + tsvector (Phase 4)")]
+        Redis[("Redis: Rate Limit & Cache (Phase 3/5)")]
+        S3[("S3-Compatible Object Storage (Phase 4)")]
+    end
+
+    subgraph AI["External AI & Observability (Phase 3–5)"]
+        LiteLLM["LiteLLM Gateway: Gemini, Groq (Phase 3)"]
+        LangGraph["LangGraph + Web Search + MCP (Phase 5)"]
+        Telemetry["OpenTelemetry + Langfuse + Evals (Phase 5)"]
+    end
+
+    Browser -->|"HTTPS"| Pages
+    Pages -->|"JSON + HttpOnly Cookies + CSRF"| Proxy
+    Proxy -->|"REST /api/v1"| Middleware
+    StreamUI -.->|"HTTPS SSE"| Middleware
+    Middleware --> P2Modules
+    Middleware -.-> FutureMods
+    P2Modules -->|"Async SQLAlchemy 2 + psycopg"| PG
+    FutureMods -.-> PGVec
+    FutureMods -.-> Redis
+    FutureMods -.-> S3
+    FutureMods -.-> LiteLLM
+    FutureMods -.-> LangGraph
+    FutureMods -.-> Telemetry
+```
+
+## 2. Monorepo & Component Boundaries
+
+```text
+Neo-nova/
+├── .github/workflows/       # Incremental GitHub Actions (CI expands per stage)
+├── apps/
+│   ├── api/                 # FastAPI backend (src/neonova_api/{main.py,core/,api/,modules/}, alembic/, tests/)
+│   └── web/                 # Next.js frontend (src/{app/,components/,lib/,types/}, public/)
+├── docs/                    # planning/, architecture/, security/
+├── .env.example             # Non-secret environment contract
+├── .gitignore               # Targeted secret exclusions (replacing v1 *.json rule)
+├── README.md
+├── SECURITY.md
+└── CHANGELOG.md
+```
+
+*Note: Future folders (`infra/`, `evaluations/`, `tests/` E2E) are added when their respective phases begin—avoiding empty placeholder directories.*
+
+### V1 File Disposition on `main` (Preserved in `legacy/v1` & `v1.0.0`)
+- **Retire from `main` in Phase 2.2 (once replacement foundation starts):** `app.py`, `requirements.txt`, `index.html`, `script.js`, `style.css`.
+- **Migrate in Phase 2.2:** `N.jpg` -> `apps/web/public/images/neo-nova-logo.jpg`.
+- **Retain solely in `legacy/v1` & `v1.0.0`:** Academic PDF report, 15.4 MB PPTX presentation, and v1 screenshot (`README.md` will link directly to `legacy/v1` and `v1.0.0`).
+
+## 3. Backend Modular Monolith (`apps/api`)
+- **Entry & Lifespan (`main.py`):** Configures `structlog`, `RequestIDMiddleware` (`X-Request-ID`), strict CORS allowlist, centralized exception handlers (stripping stack traces from `500` responses), and async SQLAlchemy engine disposal on shutdown.
+- **Core (`core/`):** `config.py` (`pydantic-settings`), `database.py` (`AsyncEngine` + `async_sessionmaker`), `security.py` (Argon2id + JWT + CSRF/token hashing), `logging.py`, `exceptions.py`.
+- **API & Dependencies (`api/`):** `/api/v1` router mount, `get_db`, `get_current_user`, pagination helpers.
+- **Phase 2 Modules (`modules/`):** `health` (`/health` DB-free liveness, `/ready` DB readiness), `auth`, `users`, `conversations`. Future AI modules (`chat`, `knowledge`, `agents`, `memory`, `connect`, `analytics`) plug into `modules/` without changing core auth or persistence boundaries.
+
+## 4. Frontend App Router (`apps/web`)
+- **Server vs. Client Boundaries:** Layouts and initial route shells are Server Components; interactive auth forms, sidebar thread controls, theme switcher, and chat composer are explicit Client Components.
+- **Routes:** `(auth)/login`, `(auth)/register`, `(auth)/verify-email`, `(auth)/reset-password`, `(workspace)/chat`, `(workspace)/chat/[id]`, `(workspace)/settings`.
+- **Same-Origin / Same-Site Deployment Boundary:**
+  - **Local Dev & Standard Web:** Use a Next.js same-origin API rewrite/BFF proxy (`/api/v1/*` -> FastAPI) or run `localhost` same-site with explicit CORS (`allow_credentials=True`).
+  - **Production (especially Phase 3 SSE):** Deploy frontend and API on **same-site subdomains** (`app.<domain>` and `api.<domain>`) with `HttpOnly; Secure; SameSite=Lax; Domain=.<domain>` cookies and explicit `X-CSRF-Token` validation, avoiding serverless proxy buffering on SSE streams while keeping cookies same-site.
+- **Safe Rendering:** All message content renders via `react-markdown` + `remark-gfm` + `rehype-sanitize` (never `dangerouslySetInnerHTML` or raw `innerHTML`).
