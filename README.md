@@ -1,157 +1,141 @@
-<div align="center">
-  <img src="assets/Neo Nova – AI Assistant Chat Interface.png" alt="Neo Nova Chat UI" width="800" style="border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); margin-bottom: 20px;" />
-  
-  <h1>🌟 Neo Nova </h1>
-  <p><strong>Your Futuristic Educational Assistant</strong></p>
+# NEO NOVA 2.0
 
-  <!-- Tech Stack Badges -->
-  <p>
-    <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"></a>
-    <a href="https://flask.palletsprojects.com/"><img src="https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white" alt="Flask"></a>
-    <a href="https://cloud.google.com/dialogflow"><img src="https://img.shields.io/badge/Dialogflow-FF9800?style=for-the-badge&logo=dialogflow&logoColor=white" alt="Dialogflow"></a>
-    <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini_2.0-8E75B2?style=for-the-badge&logo=google&logoColor=white" alt="Gemini"></a>
-    <a href="https://developers.google.com/custom-search"><img src="https://img.shields.io/badge/Google_Search-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Google Search"></a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"><img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"></a>
-  </p>
-</div>
+**Reason. Retrieve. Remember. Act.**
 
----
+NEO NOVA 2.0 is the structured rebuild of NEO NOVA into a production-oriented **Agentic AI and Knowledge Intelligence Platform**. The original v1.0.0 academic chatbot remains preserved intact on the [`legacy/v1`](https://github.com/adityasahani001/Neo-nova/tree/legacy/v1) branch and [`v1.0.0`](https://github.com/adityasahani001/Neo-nova/releases/tag/v1.0.0) release tag.
 
-**Neo Nova** is an AI-powered smart chatbot designed to function as an educational assistant. Integrated with Dialogflow, the Gemini 2.0 Flash API, and Google Custom Search, it answers academic queries, retrieves real-time data, and holds natural conversations while strictly adhering to school curricula.
+## Current Development Status
 
----
+**Active Stage:** Phase 2.2 — Monorepo & Cloud Development Foundation (`chore/monorepo-foundation`)
 
-## ⚙️ Working Architecture
+- **Implemented:** Monorepo structure, `.devcontainer/devcontainer.json` (Ubuntu 24.04 + Python 3.12 + Node.js 22 LTS + `uv` + `npm`), targeted `.gitignore` & `.gitattributes`, `.nvmrc`, `.env.example`, minimal FastAPI backend foundation (`apps/api`) with `uv.lock`, `/api/v1/health` liveness endpoint, Ruff/Pytest smoke test, migrated brand logo (`apps/web/public/images/neo-nova-logo.jpg`), and GitHub Actions CI (`secret-scan`, `detect`, `backend`, gated `frontend`).
+- **Pending / Not Yet Implemented:** Next.js frontend initialization inside GitHub Codespaces (legacy `index.html`, `style.css`, `script.js`, and root `N.jpg` remain temporarily until `apps/web` is initialized), PostgreSQL connectivity & Alembic migrations, authentication, multi-LLM routing, RAG pipelines, Redis caching, LangGraph agents, MCP connectors, and production cloud deployment.
 
-Neo Nova uses a multi-layered routing system to provide the most accurate and safe response.
+## Product Vision & Six-Phase Roadmap
 
-```mermaid
-graph TD;
-    A[User Input via UI] --> B{Flask Backend};
-    B -->|Check Keywords| C[Content Moderation Filter];
-    C -- "Blocked (NSFW, Gaming, etc.)" --> D[Safety Warning Message];
-    C -- "Passed" --> E{Intent & Context Routing};
-    E -- "Date & Time Queries" --> F[System Datetime Module];
-    E -- "Weather / Scores / News" --> G[Google Custom Search API];
-    E -- "Pre-defined NLP Intents" --> H[Dialogflow V2 API];
-    E -- "Complex Academic Queries" --> I[Google Gemini 2.0 Flash API];
-    F --> J[Format & Truncate Response];
-    G --> J;
-    H --> J;
-    I --> J;
-    J --> K[Render to Frontend Chat UI];
-```
+Long-term platform modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge**, **NOVA Research**, **NOVA Agents**, **NOVA Memory**, **NOVA Connect**, and **NOVA Analytics**.
 
----
+1. **Phase 1:** Project Planning, Research & Security Audit *(Completed; manual legacy key revocation pending owner confirmation)*
+2. **Phase 2:** System Architecture & Core Application Foundation *(In Progress — 2.1 Docs done, 2.2 Monorepo & DevContainer active)*
+3. **Phase 3:** Conversational AI & Multi-LLM Integration *(Planned)*
+4. **Phase 4:** RAG & Knowledge Intelligence *(Planned)*
+5. **Phase 5:** Agentic AI, Memory & Advanced Integrations *(Planned)*
+6. **Phase 6:** Testing, Optimization & Production Deployment *(Planned)*
 
-## ✨ Key Features
+## Technology Stack
 
-- 🎨 **Web-based Chatbot Interface:** A sleek, futuristic UI for seamless user interactions.
-- 🧠 **Intelligent Responses:** Powered by **Google Gemini 2.0 Flash** for contextual, academic answers.
-- 🗣️ **Natural Language Understanding:** Utilizes **Dialogflow v2** to detect user intent.
-- 🌍 **Real-time Search Integration:** Uses **Google Custom Search** for live queries like weather, sports scores, and news.
-- 🛡️ **Content Moderation:** Built-in keyword filters to ensure conversations remain strictly educational and safe.
-- 🕒 **Real-time Date & Time Support:** Instantly handles local time and date queries without API overhead.
+- **Cloud Dev Runtime:** GitHub Codespaces / DevContainer (`Ubuntu 24.04`, Python `3.12`, Node.js `22` LTS, `uv`, `npm`, VS Code for the Web)
+- **Backend (Active Foundation):** Python 3.12, FastAPI, Uvicorn, Pydantic Settings, `uv`, Ruff, Pytest, HTTPX
+- **Frontend (Target — Pending Init in Codespaces):** Next.js (App Router), React, TypeScript (`strict`), Tailwind CSS, shadcn/ui, Lucide React, `npm`
+- **Data & AI (Planned Phases 2.5–5):** PostgreSQL, `pgvector`, SQLAlchemy 2.x (async), Alembic, LiteLLM, LangGraph, Redis, S3-compatible storage, MCP, OpenTelemetry / Langfuse
+- **CI/CD:** GitHub Actions, Gitleaks secret scanning
 
----
-
-## 📂 Folder Structure
+## Monorepo Structure
 
 ```text
-├── app.py                   # Main Flask backend application
-├── requirements.txt         # Python dependencies
-├── .env                     # Environment variables (not tracked in Git)
-├── index.html               # Chatbot UI
-├── style.css                # Interface Styling
-├── script.js                # Frontend logic & API requests
-├── N.jpg                    # App Logo (Served dynamically)
-├── .gitignore               # Ignored files/folders
-├── assets/                  # UI Screenshots and static assets
-└── docs/                    # Project reports and presentations
+Neo-nova/
+├── .devcontainer/
+│   └── devcontainer.json           # Ubuntu 24.04 + Python 3.12 + Node 22 LTS + uv + npm
+├── .github/workflows/ci.yml        # Gitleaks secret scan + conditional backend/frontend CI
+├── apps/
+│   ├── api/                        # FastAPI backend foundation
+│   │   ├── src/neonova_api/
+│   │   ├── tests/
+│   │   ├── pyproject.toml
+│   │   └── uv.lock
+│   └── web/                        # Frontend assets (Next.js init pending in Codespaces)
+│       └── public/images/neo-nova-logo.jpg
+├── docs/
+│   ├── architecture/               # System architecture, DB schema, API contracts
+│   ├── planning/                   # PRD, tech stack, roadmap, cloud strategy
+│   └── security/                   # Security architecture & remediation tracker
+├── .env.example                    # Non-secret environment template
+├── .gitattributes
+├── .gitignore
+├── .nvmrc                          # Node.js 22 LTS target
+├── CHANGELOG.md
+├── README.md
+└── SECURITY.md
 ```
 
----
+## GitHub Codespaces Development Workflow
 
-## 🚀 Getting Started
+Because the current Windows workstation enforces Application Control restrictions on unsigned development binaries and lacks Node.js 22 LTS and Docker/WSL 2, **GitHub Codespaces** is the primary runtime environment:
 
-### Prerequisites
+- **Antigravity (Local):** Used for architecture planning, code generation, security/diff reviews, documentation updates, and Git branch preparation.
+- **GitHub Codespaces (Cloud Linux):** Used for dependency execution, FastAPI/Next.js dev servers, runtime verification, and integration testing.
 
-Ensure you have the following installed:
-- [Python 3.10+](https://www.python.org/downloads/)
-- A Google Cloud Platform (GCP) Account with billing enabled (for API access)
+### DevContainer Architecture & Runtime Requirements
 
-### Setup & Installation
+[`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) provisions a lightweight non-root (`vscode`) Ubuntu 24.04 environment with:
+- **Python 3.12** and **`uv`**
+- **Node.js 22 LTS** and **`npm`**
+- No heavy database, Redis, or Docker-in-Docker services during Phase 2.2
+- Automatic `postCreateCommand`: runs `cd apps/api && uv sync --locked`, and runs `cd apps/web && npm ci` only when `apps/web/package.json` and `apps/web/package-lock.json` exist.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/adityasahani001/Neo-nova
-   cd neo-nova-chatbot
-   ```
+### Creating Your First Codespace
 
-2. **Create a Virtual Environment (Recommended):**
-   ```bash
-   python -m venv venv
-   # On Windows:
-   venv\Scripts\activate
-   # On macOS/Linux:
-   source venv/bin/activate
-   ```
+1. Push the active branch (e.g., `chore/monorepo-foundation`) to `origin`.
+2. On GitHub (`adityasahani001/Neo-nova`), click **Code -> Codespaces -> Create codespace on \<branch\>** (or click the **... -> New with options...** menu):
+   - **Machine type:** `2-core` (4 GB / 8 GB RAM — recommended for quota efficiency)
+   - **Region:** Automatic
+   - **Editor:** VS Code for the Web
+3. Wait for `postCreateCommand` to finish installing backend dependencies via `uv sync --locked`.
 
-3. **Install Dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+### Private Port Forwarding
 
-4. **Environment Variables Configuration:**
-   Create a `.env` file in the root directory and add the following keys:
-   ```ini
-   DIALOGFLOW_PROJECT_ID=your_dialogflow_project_id
-   GOOGLE_APPLICATION_CREDENTIALS=your_service_account.json
-   GEMINI_API_KEY=your_gemini_api_key
-   GOOGLE_SEARCH_KEY=your_google_custom_search_key
-   GOOGLE_SEARCH_CX=your_search_engine_id
-   ```
+- **Port `3000`:** `Next.js Frontend`
+- **Port `8000`:** `FastAPI Backend`
+- GitHub Codespaces defaults all forwarded ports to **`private`** visibility (accessible only to your authenticated GitHub session). Verify in the **PORTS** panel that neither port is ever switched to `public` during development, and never forward database or Redis ports.
 
-5. **Service Account Setup:**
-   Ensure you place your Google Service Account JSON key in the project root and reference its exact filename in the `.env` file (`GOOGLE_APPLICATION_CREDENTIALS`).
+### Codespaces Secrets, Compute & Storage Hygiene
 
-### Running the Application
+- **Secrets Management:** Store development environment secrets in **GitHub Settings -> Codespaces -> User secrets** scoped strictly to `adityasahani001/Neo-nova` (or create an untracked `.env` inside the Codespace only). Never commit `.env` or store personal credentials on an employer workstation.
+- **Compute & Storage Limits:** GitHub Pro (Student Pack) includes 180 core-hours/month (~90 hours on a 2-core machine) and 20 GB storage/month. Set the Codespaces **spending limit to \$0** in GitHub Billing settings.
+- **Idle & Retention Hygiene:** Keep idle timeout at **15 minutes** and retention at **7 days**; explicitly **Stop** codespaces when ending a session and **Delete** old codespaces after merging PRs so stopped containers do not consume monthly storage.
 
-To start the Flask development server:
+## Local & Codespaces Setup Commands
+
+### Backend (`apps/api`)
+
+Inside Codespaces (automatically synced via `postCreateCommand`):
+
 ```bash
-python app.py
+cd apps/api
+uv sync --locked
+uv run uvicorn neonova_api.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-Then open your browser and navigate to: `http://127.0.0.1:5000/`
 
----
+Verify liveness: `GET http://127.0.0.1:8000/api/v1/health`
 
-## 🛡️ Content Safety
+```bash
+cd apps/api
+uv run ruff check .
+uv run pytest
+```
 
-Neo Nova is equipped with a strict keyword moderation list. Any queries containing inappropriate or non-educational topics will automatically trigger a safety warning (`⚠️ Educational use only. Please ask curriculum-aligned questions.`), ensuring the platform remains safe for students.
+### Frontend (`apps/web`)
 
----
+> **Status:** `apps/web` Next.js initialization is pending execution inside the GitHub Codespace (Node.js 22 LTS). Once initialized:
 
-## 🤝 Contributing & Collaboration
+```bash
+cd apps/web
+npm ci
+npm run lint
+npm exec -- tsc --noEmit
+npm run build
+```
 
-We would love to collaborate! Whether it's fixing bugs, improving the UI, or adding new features, your contributions are always welcome.
+## Git Workflow (Antigravity <-> Codespaces)
 
-- 🐛 **Found a bug?** Open an [issue](https://github.com/adityasahani001/Neo-nova/issues).
-- ✨ **Have a feature idea?** Submit a [pull request](https://github.com/adityasahani001/Neo-nova/pulls).
-- 💬 **Want to discuss?** Feel free to reach out!
+1. Author or plan changes on a short-lived branch from `main` (`feat/*`, `fix/*`, `docs/*`, `chore/*`) using Conventional Commits.
+2. Push branch to `origin`, then pull/open inside your Codespace for runtime testing (or pull changes back locally after testing in Codespaces).
+3. Open a Pull Request targeting `main` so GitHub Actions CI (`secret-scan`, `backend`, `frontend`) executes and passes before merging.
+4. Preserve `legacy/v1` and tag `v1.0.0` untouched.
 
----
+## Documentation & Security
 
-## 👨‍💻 Author & Connect
-
-**Built with ❤️ by Aditya Sahani**
-
-Let's connect and build something awesome together:
-- 💼 [LinkedIn](https://www.linkedin.com/in/aditya-sahani-0955b02ab/)
-- 🐙 [GitHub](https://github.com/adityasahani001)
-- 📧 [Email Me](mailto:aditya.sahani.cs27@iilm.edu)
-
----
-
-## 📄 License
-
-This project is proudly licensed under the **MIT License**. Feel free to use, modify, and distribute!
+- **Planning:** [Product Requirements](docs/planning/PRODUCT_REQUIREMENTS.md) | [Tech Stack](docs/planning/TECH_STACK.md) | [Roadmap](docs/planning/DEVELOPMENT_ROADMAP.md) | [Cloud Strategy](docs/planning/CLOUD_STRATEGY.md)
+- **Architecture:** [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | [Database Schema](docs/architecture/DATABASE_SCHEMA.md) | [API Contracts](docs/architecture/API_CONTRACTS.md)
+- **Security:** [Security Policy](SECURITY.md) | [Security Architecture](docs/security/SECURITY_ARCHITECTURE.md) | [Remediation Tracker](docs/security/SECURITY_REMEDIATION.md)
+- **Legacy V1 Archive:** [`legacy/v1` branch](https://github.com/adityasahani001/Neo-nova/tree/legacy/v1) | [`v1.0.0` release](https://github.com/adityasahani001/Neo-nova/releases/tag/v1.0.0)
