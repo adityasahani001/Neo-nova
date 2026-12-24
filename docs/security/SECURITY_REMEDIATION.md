@@ -5,7 +5,7 @@
 | Category | Scope | Current Status | Control Mechanism |
 | :--- | :--- | :--- | :--- |
 | **Historical Exposures (Legacy V1 Commits)** | Pre-`v1.0.0` commits on `script.js` (`2019c15`, `4b2e1db`, `92a2a85`) | **PENDING OWNER CONFIRMATION** | Manual revocation/rotation in GCP & Google AI Studio + billing audit. Git history is **not** rewritten to preserve `legacy/v1` and `v1.0.0`. |
-| **Current `HEAD` (`b4e6aa5`) & V2 Development** | Active tracked files on `main` and `docs/phase-2-architecture` | **VERIFIED CLEAN** | Server-only `pydantic-settings`, targeted `.gitignore` secret exclusions (Phase 2.2), and Gitleaks CI scanning on every PR. |
+| **Current `HEAD` & Active V2 Branches** | Active tracked files on `main` and `chore/monorepo-foundation` (after `b4e6aa5`) | **VERIFIED CLEAN** | Server-only `pydantic-settings` / server-side Next.js route env config, targeted `.gitignore` secret exclusions, and Gitleaks CI scanning on PRs and pushes to `main`. |
 
 ## 2. Historical Findings Inventory (No Secret Values Reproduced)
 
