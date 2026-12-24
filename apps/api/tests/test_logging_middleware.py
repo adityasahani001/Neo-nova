@@ -134,3 +134,22 @@ async def test_request_logs_exclude_sensitive_headers_and_query(
     assert "RAW_QUERY_SECRET" not in combined_logs
     assert "SUPER_SECRET_BEARER" not in combined_logs
     assert "SECRET_COOKIE" not in combined_logs
+
+
+def test_uvicorn_exception_logging_is_sanitized(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Ensure Uvicorn exception logs never expose raw exception details."""
+    create_app(Settings(_env_file=None, app_env="test"))
+    logger = logging.getLogger("uvicorn.error")
+
+    with caplog.at_level(logging.ERROR):
+        try:
+            raise RuntimeError("SYNTHETIC_EXCEPTION_SECRET")
+        except RuntimeError:
+            logger.exception("Exception in ASGI application")
+
+    assert "RuntimeError" in caplog.text
+    assert "details suppressed" in caplog.text
+    assert "SYNTHETIC_EXCEPTION_SECRET" not in caplog.text
+    assert "Traceback" not in caplog.text

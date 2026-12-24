@@ -70,6 +70,24 @@ def redact_sensitive_processor(
     }
 
 
+class UvicornExceptionFilter(logging.Filter):
+    """Prevent raw ASGI exception details from reaching server logs."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.exc_info or record.exc_text or record.stack_info:
+            exception_type = (
+                record.exc_info[0].__name__
+                if record.exc_info and record.exc_info[0]
+                else "UnknownException"
+            )
+            record.msg = "Server exception: %s (details suppressed)"
+            record.args = (exception_type,)
+            record.exc_info = None
+            record.exc_text = None
+            record.stack_info = None
+        return True
+
+
 def configure_logging(log_level: str, app_env: str) -> None:
     """Idempotently configure structlog while preserving external/Pytest log handlers."""
     numeric_level = getattr(logging, log_level.upper(), logging.INFO)
@@ -127,6 +145,21 @@ def configure_logging(log_level: str, app_env: str) -> None:
     uvicorn_access = logging.getLogger("uvicorn.access")
     uvicorn_access.disabled = True
     uvicorn_access.propagate = False
+
+    # Sanitize server exception records before any handler receives them.
+    for logger_name in ("uvicorn", "uvicorn.error", "uvicorn.asgi"):
+        server_logger = logging.getLogger(logger_name)
+        if not any(
+            isinstance(item, UvicornExceptionFilter)
+            for item in server_logger.filters
+        ):
+            server_logger.addFilter(UvicornExceptionFilter())
+
+
+    # Prevent routine HTTP client logs from exposing sensitive URLs.
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
+
 
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:

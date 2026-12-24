@@ -128,20 +128,21 @@ async def test_app_error_preserves_public_message_and_www_authenticate() -> None
     assert response.json()["error"]["message"] == "Invalid credentials provided."
 
 
+class SecretPayload(BaseModel):
+    count: int
+    api_secret: str
+
+    @field_validator("api_secret")
+    @classmethod
+    def check_secret(cls, value: str) -> str:
+        if "BAD" in value:
+            raise ValueError(f"Secret value {value} is forbidden")
+        return value
+
+
 async def test_422_validation_error_sanitizes_input_and_custom_validator_messages() -> None:
     """Verify 422 errors never leak raw input or sensitive custom validator messages."""
     app = create_app(Settings(_env_file=None, app_env="test"))
-
-    class SecretPayload(BaseModel):
-        count: int
-        api_secret: str
-
-        @field_validator("api_secret")
-        @classmethod
-        def check_secret(cls, value: str) -> str:
-            if "BAD" in value:
-                raise ValueError(f"Secret value {value} is forbidden")
-            return value
 
     @app.post("/_test/validate")
     async def validate_endpoint(

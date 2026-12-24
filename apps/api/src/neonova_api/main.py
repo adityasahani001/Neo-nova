@@ -24,6 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        configure_logging(active_settings.log_level, active_settings.app_env)
         application.state.settings = active_settings
         application.state.is_ready = True
         logger.info(

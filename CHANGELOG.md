@@ -5,13 +5,18 @@ All notable changes to **NEO NOVA** are documented in this file following [Keep 
 ## [Unreleased] — NEO NOVA 2.0 (`main`)
 
 ### Added
-- Phase 2.3 core backend foundation on `feat/backend-foundation` *(pending Codespaces `uv.lock` synchronization, runtime/`pytest` validation, and Phase 2.3 CI execution)*:
+- Phase 2.3 core backend foundation on `feat/backend-foundation` *(Codespaces runtime validation completed; PR and CI pending)*:
   - Modular `neonova_api` layout (`core/`, `api/v1/`, `schemas/`), `create_app()` factory, and FastAPI `lifespan` state management.
   - Centralized `pydantic-settings` configuration with deterministic `.env` paths, `CORS_ORIGINS` parsing, wildcard-with-credentials rejection, and production docs/OpenAPI hiding.
-  - Pure ASGI `RequestContextMiddleware` (`X-Request-ID` validation/propagation, duration tracking, ASGI `StreamingResponse` body pass-through without buffering, security headers, contextvar cleanup; live network streaming verification pending Codespaces runtime).
+  - Pure ASGI `RequestContextMiddleware` (`X-Request-ID` validation/propagation, duration tracking, ASGI `StreamingResponse` body pass-through without buffering, security headers, contextvar cleanup; incremental network streaming verification deferred until SSE integration).
   - Idempotent `structlog` structured logging preserving external/Pytest handlers, disabling raw `uvicorn.access` logs, and applying recursive redaction for configured sensitive keys and `Bearer` tokens.
   - Standardized sanitized error envelope (`404`, `405` preserving `Allow`, `429` preserving `Retry-After`, `401` preserving `WWW-Authenticate`, `422` without raw input or validator secret leakage, `500` without tracebacks and with consistent CORS policy) and genuine `GET /api/v1/ready` readiness endpoint.
   - Isolated async test suite using `pytest-asyncio`, `tests.helpers`, and `httpx.AsyncClient` (`ASGITransport`), eliminating `StarletteDeprecationWarning`.
+  - Synchronized `uv.lock` with `structlog` 25.5.0 and `pytest-asyncio` 1.5.0.
+  - Verified 29 automated tests passing and Ruff linting passing in Codespaces.
+  - Verified live health, readiness, security headers, request tracking, and Next.js backend connectivity.
+  - Suppressed routine HTTPX URL logging and sanitized Uvicorn exception records while preserving exception types and operational diagnostics.
+  - Verified live exception responses and logs using synthetic sensitive values.
 - Phase 2.2 merged into `main` via PR #2 (`9dbb08c`) with all four GitHub Actions CI checks (`secret-scan`, `detect`, `backend`, `frontend`) passing.
 
 ### Security
