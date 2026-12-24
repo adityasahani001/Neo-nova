@@ -26,15 +26,11 @@ export function BackendStatusCard() {
   const abortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
 
-  const checkHealth = useCallback(async () => {
+  const runHealthCheck = useCallback(async () => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     const requestId = ++requestIdRef.current;
-
-    setState("connecting");
-    setBackend(null);
-    setErrorMessage(null);
 
     try {
       const result = await fetchFrontendHealth(controller.signal);
@@ -64,12 +60,19 @@ export function BackendStatusCard() {
     }
   }, []);
 
+  const handleRefresh = useCallback(() => {
+    setState("connecting");
+    setBackend(null);
+    setErrorMessage(null);
+    void runHealthCheck();
+  }, [runHealthCheck]);
+
   useEffect(() => {
-    void checkHealth();
+    void runHealthCheck();
     return () => {
       abortRef.current?.abort();
     };
-  }, [checkHealth]);
+  }, [runHealthCheck]);
 
   const statusMeta = {
     connecting: {
@@ -131,7 +134,7 @@ export function BackendStatusCard() {
 
           <button
             type="button"
-            onClick={() => void checkHealth()}
+            onClick={handleRefresh}
             disabled={state === "connecting"}
             className={cn(
               "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors",
