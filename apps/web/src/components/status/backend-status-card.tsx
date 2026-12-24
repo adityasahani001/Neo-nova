@@ -26,49 +26,55 @@ export function BackendStatusCard() {
   const abortRef = useRef<AbortController | null>(null);
   const requestIdRef = useRef(0);
 
-  const runHealthCheck = useCallback(async () => {
+  const runHealthCheck = useCallback(() => {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     const requestId = ++requestIdRef.current;
 
-    try {
-      const result = await fetchFrontendHealth(controller.signal);
-      if (controller.signal.aborted || requestId !== requestIdRef.current) return;
+    void fetchFrontendHealth(controller.signal)
+      .then((result) => {
+        if (controller.signal.aborted || requestId !== requestIdRef.current) return;
 
-      setCheckedAt(result.checkedAt);
-      if (result.status === "connected" && result.backend) {
-        setBackend(result.backend);
-        setState("connected");
-      } else {
+        setCheckedAt(result.checkedAt);
+
+        if (result.status === "connected" && result.backend) {
+          setBackend(result.backend);
+          setState("connected");
+          setErrorMessage(null);
+        } else {
+          setBackend(null);
+          setState("unavailable");
+          setErrorMessage(
+            result.message ?? "Backend service is currently unreachable.",
+          );
+        }
+      })
+      .catch((error: unknown) => {
+        if (
+          controller.signal.aborted ||
+          requestId !== requestIdRef.current ||
+          (error instanceof DOMException && error.name === "AbortError")
+        ) {
+          return;
+        }
+
         setBackend(null);
         setState("unavailable");
-        setErrorMessage(result.message ?? "Backend service is currently unreachable.");
-      }
-    } catch (error) {
-      if (
-        controller.signal.aborted ||
-        requestId !== requestIdRef.current ||
-        (error instanceof DOMException && error.name === "AbortError")
-      ) {
-        return;
-      }
-      setBackend(null);
-      setState("unavailable");
-      setCheckedAt(new Date().toISOString());
-      setErrorMessage("Unable to complete backend health check.");
-    }
+        setCheckedAt(new Date().toISOString());
+        setErrorMessage("Unable to complete backend health check.");
+      });
   }, []);
 
   const handleRefresh = useCallback(() => {
     setState("connecting");
     setBackend(null);
     setErrorMessage(null);
-    void runHealthCheck();
+    runHealthCheck();
   }, [runHealthCheck]);
 
   useEffect(() => {
-    void runHealthCheck();
+    runHealthCheck();
     return () => {
       abortRef.current?.abort();
     };
