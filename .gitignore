@@ -1,16 +1,71 @@
-# Python
+# ==============================================================================
+# NEO NOVA 2.0 — Repository Ignore Rules
+# ==============================================================================
+
+# Environment & Secrets (never commit real credentials)
+.env
+.env.*
+!.env.example
+*service-account*.json
+*credentials*.json
+neo-nova-chatbot.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+
+# Python / uv
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+.eggs/
+.venv/
 venv/
 env/
-.env
-
-# Build files
+.python-version
 build/
 dist/
 *.spec
 
-# Credentials
-*.json
-!package.json
+# Node.js / Next.js / npm
+node_modules/
+apps/web/.next/
+.next/
+out/
+next-env.d.ts
+npm-debug.log*
+.eslintcache
+*.tsbuildinfo
+
+# Testing, Linting & Coverage
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+playwright-report/
+test-results/
+
+# Local Databases & Temp Files
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# OS & IDEs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/

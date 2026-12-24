@@ -2,27 +2,26 @@
 
 ## 1. Historical vs. New Secret Exposure Boundary
 
-| Category | Scope | Current Status | Control Mechanism |
+| Category | Scope | Current Status | Verification Basis & Control Mechanism |
 | :--- | :--- | :--- | :--- |
-| **Historical Exposures (Legacy V1 Commits)** | Pre-`v1.0.0` commits on `script.js` (`2019c15`, `4b2e1db`, `92a2a85`) | **PENDING OWNER CONFIRMATION** | Manual revocation/rotation in GCP & Google AI Studio + billing audit. Git history is **not** rewritten to preserve `legacy/v1` and `v1.0.0`. |
-| **Current `HEAD` (`b4e6aa5`) & V2 Development** | Active tracked files on `main` and `docs/phase-2-architecture` | **VERIFIED CLEAN** | Server-only `pydantic-settings`, targeted `.gitignore` secret exclusions (Phase 2.2), and Gitleaks CI scanning on every PR. |
+| **Historical Exposures (Legacy V1 Commits)** | Pre-`v1.0.0` commits on `script.js` (`2019c15`, `4b2e1db`, `92a2a85`) | **OWNER-CONFIRMED REMEDIATED (24 December 2026)** | Repository owner confirmed manual API key revocation, Programmable Search Engine review, and GCP billing review on **24 December 2026** *(external cloud consoles not independently inspected via repo tooling)*. Git history is **not** rewritten to preserve `legacy/v1` and `v1.0.0`. |
+| **Current Working Tree & Active V2 Branches** | Active tracked files on `main` and `chore/monorepo-foundation` (after `b4e6aa5`) | **INDEPENDENTLY VERIFIED CLEAN (Repo Scan)** | Server-only `pydantic-settings` / server-side Next.js route config, targeted `.gitignore` secret exclusions, and Gitleaks CI workflow (`secret-scan` job pending PR run to `main`). |
 
-## 2. Historical Findings Inventory (No Secret Values Reproduced)
+## 2. Historical Findings Inventory (Preserved for Audit; No Secret Values Reproduced)
 
-| Commit | Timestamp | File | Identifier | Classification | Status |
+| Commit | Timestamp | File | Identifier | Classification | Historical Audit Status |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `2019c15`, `4b2e1db` | `2025-04-11` | `script.js` | `API_KEY_GEMINI` | **Secret API Credential** (Gemini / Generative Language API) | **PENDING REVOCATION** |
-| `2019c15`, `4b2e1db` | `2025-04-11` | `script.js` | `API_KEY_GOOGLE` | **Secret API Credential** (Google Custom Search API) | **PENDING REVOCATION** |
-| `2019c15`, `4b2e1db`, `92a2a85` | `2025-04-11` – `2025-04-12` | `script.js` | `CX` | **Non-Secret Configuration Identifier** (Programmable Search Engine ID) | **PENDING REVIEW** |
+| `2019c15`, `4b2e1db` | `2025-04-11` | `script.js` | `API_KEY_GEMINI` | **Secret API Credential** (Gemini / Generative Language API) | **Owner-Confirmed Revoked (24 Dec 2026)** |
+| `2019c15`, `4b2e1db` | `2025-04-11` | `script.js` | `API_KEY_GOOGLE` | **Secret API Credential** (Google Custom Search API) | **Owner-Confirmed Revoked (24 Dec 2026)** |
+| `2019c15`, `4b2e1db`, `92a2a85` | `2025-04-11` – `2025-04-12` | `script.js` | `CX` | **Non-Secret Configuration Identifier** (Programmable Search Engine ID) | **Owner-Confirmed Reviewed (24 Dec 2026)** |
 
-*Verified Absence:* Zero `.env` files, service account `.json` files, PEM private key blocks, or OpenAI API key tokens were ever committed across all 153 repository commits.
+*Independently Verified Repository Evidence:* Static inspection across all repository commits confirms zero `.env` files, service account `.json` files, PEM private key blocks, or OpenAI API key tokens were ever committed, and `legacy/v1` / `v1.0.0` remain intact at `b4e6aa5`.
 
-## 3. Owner Manual Remediation Checklist
+## 3. Remediation & Verification Record
 
-> **Gate:** New live AI API credentials must **not** be provisioned for Phase 3 until items 1–4 are confirmed complete by the repository owner.
-
-1. **[PENDING] Revoke Google Cloud & Custom Search API Keys:** Delete all API keys created on or before `2025-04-11` in **Google Cloud Console -> APIs & Services -> Credentials**; remove any unused `v1.0.0` Dialogflow service account keys.
-2. **[PENDING] Revoke Gemini API Key:** Delete exposed keys in **Google AI Studio -> API Keys** (`aistudio.google.com`).
-3. **[PENDING] Review Programmable Search Engine (`CX`):** Confirm in Programmable Search Engine Console that the search engine configuration was not altered; optionally recreate when search tooling is reintroduced in Phase 5.
-4. **[PENDING] Audit Usage & Billing:** Review GCP Billing Reports and API metrics from `2025-04-11` to present for anomalous traffic or charges; enable billing budget alerts.
-5. **[FUTURE — Phase 3] Issue Restricted Credentials:** Create separate dev/prod keys restricted strictly to the required API, capped by per-minute/daily quotas, and injected only via server-side environment variables.
+| Evidence Type | Items Covered | Status |
+| :--- | :--- | :--- |
+| **Owner-Confirmed Actions (24 December 2026)** | 1. Deleted exposed Google Cloud & Custom Search API keys (`API_KEY_GOOGLE`).<br>2. Deleted exposed Gemini API key (`API_KEY_GEMINI`) in Google AI Studio.<br>3. Reviewed Programmable Search Engine (`CX`) configuration.<br>4. Completed Google Cloud billing and historical API usage review. | **Owner-Confirmed** *(not independently verifiable from local Git/workspace inspection)* |
+| **Independently Verified Repo Controls** | Removal of V1 root runtime files from `chore/monorepo-foundation`, zero tracked `.env`/credential JSON files, `.gitignore` secret exclusions, and server-only environment boundaries. | **Verified** |
+| **Pending CI & Merge Gates** | Live GitHub Actions `secret-scan` + `backend` + `frontend` workflow execution on PR and final merge of `chore/monorepo-foundation` into `main`. | **Pending** |
+| **Future Phase 3 Requirement** | Issue fresh, API-restricted, quota-capped dev/prod credentials injected exclusively via server-side environment variables when AI providers are integrated. | **Future (Phase 3)** |
