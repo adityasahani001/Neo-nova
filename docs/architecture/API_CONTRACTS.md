@@ -7,10 +7,12 @@ All endpoints accept and return `application/json`. Errors use a sanitized envel
   "error": {
     "code": "RESOURCE_NOT_FOUND",
     "message": "Conversation not found.",
-    "request_id": "uuid"
+    "request_id": "7f3c9b2e1a444d5c9a1234567890abcd"
   }
 }
 ```
+
+Validation errors (`422`) include a sanitized `details` array (`loc`, `msg`, `type`) without raw input values. All responses include `X-Request-ID` and baseline security headers.
 
 State-changing cookie-authenticated routes (`POST`, `PATCH`, `DELETE`) require CSRF validation (`X-CSRF-Token` header matching double-submit cookie + allowed `Origin`).
 
@@ -18,8 +20,8 @@ State-changing cookie-authenticated routes (`POST`, `PATCH`, `DELETE`) require C
 
 | Method | Path | Purpose | Auth | Response | Codes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/v1/health` | **Liveness** — operates with **no database dependency** | None | `{ "status": "ok", "version": "2.0.0-dev" }` | `200` |
-| `GET` | `/api/v1/ready` | **Readiness** — verifies required DB (`SELECT 1`); fails cleanly if DB is down or unconfigured | None | `{ "status": "ready", "database": "up" }` or `503` `{ "status": "not_ready", "database": "down" }` | `200`, `503` |
+| `GET` | `/api/v1/health` | **Liveness** — operates with **no external dependencies** | None | `{ "status": "ok", "service": "neonova-api", "version": "2.0.0-dev" }` | `200` |
+| `GET` | `/api/v1/ready` | **Readiness** — verifies active app configuration & lifecycle (Phase 2.5 adds DB `SELECT 1`) | None | `{ "status": "ready", "service": "neonova-api", "version": "2.0.0-dev", "checks": { "configuration": "ok", "lifecycle": "ok" } }` or `503` `not_ready` | `200`, `503` |
 
 ## 2. Authentication & Session Lifecycle
 
