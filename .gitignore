@@ -34,6 +34,7 @@ node_modules/
 apps/web/.next/
 .next/
 out/
+next-env.d.ts
 npm-debug.log*
 .eslintcache
 *.tsbuildinfo

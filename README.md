@@ -6,17 +6,23 @@ NEO NOVA 2.0 is the structured rebuild of NEO NOVA into a production-oriented **
 
 ## Current Development Status
 
-**Active Stage:** Phase 2.2 — Monorepo & Cloud Development Foundation (`chore/monorepo-foundation`)
+**Active Stage:** Phase 2.2 — Monorepo, Backend & Frontend Foundation (`chore/monorepo-foundation`)
 
-- **Implemented:** Monorepo structure, `.devcontainer/devcontainer.json` (Ubuntu 24.04 + Python 3.12 + Node.js 22 LTS + `uv` + `npm`), targeted `.gitignore` & `.gitattributes`, `.nvmrc`, `.env.example`, minimal FastAPI backend foundation (`apps/api`) with `uv.lock`, `/api/v1/health` liveness endpoint, Ruff/Pytest smoke test, migrated brand logo (`apps/web/public/images/neo-nova-logo.jpg`), and GitHub Actions CI (`secret-scan`, `detect`, `backend`, gated `frontend`).
-- **Pending / Not Yet Implemented:** Next.js frontend initialization inside GitHub Codespaces (legacy `index.html`, `style.css`, `script.js`, and root `N.jpg` remain temporarily until `apps/web` is initialized), PostgreSQL connectivity & Alembic migrations, authentication, multi-LLM routing, RAG pipelines, Redis caching, LangGraph agents, MCP connectors, and production cloud deployment.
+| Area | Status | Notes |
+| :--- | :--- | :--- |
+| **Backend (`apps/api`)** | Implemented & Runtime-Validated | FastAPI liveness (`GET /api/v1/health`), `uv.lock`, Ruff & Pytest validated in GitHub Codespaces (Ubuntu 24.04, Python 3.12). |
+| **Frontend (`apps/web`)** | Source Implemented / Static Validated | Next.js App Router source, warm semantic design tokens, landing UI, and `/api/health` proxy prepared. **Pending Codespaces `npm install`, `package-lock.json` generation, and runtime verification.** |
+| **GitHub Actions CI** | Configured | `secret-scan` and `backend` active; `frontend` job activates once `apps/web/package-lock.json` is committed. |
+| **Legacy Frontend (`index.html`, `script.js`, `style.css`, root `N.jpg`)** | Temporarily Retained | Removal deferred until `apps/web` is installed and validated inside Codespaces. |
+| **Historical V1 Key Remediation** | Pending Owner Confirmation | Manual revocation of legacy v1 Google/Gemini keys remains tracked in `docs/security/SECURITY_REMEDIATION.md`. |
+| **Future Platform Features** | Not Implemented | Authentication, PostgreSQL/migrations, multi-LLM routing, RAG, LangGraph agents, Redis, MCP, and production deployment are planned for Phases 2.3–6. |
 
 ## Product Vision & Six-Phase Roadmap
 
-Long-term platform modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge**, **NOVA Research**, **NOVA Agents**, **NOVA Memory**, **NOVA Connect**, and **NOVA Analytics**.
+Planned workspace modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge**, **NOVA Research**, **NOVA Agents**, **NOVA Memory**, **NOVA Connect**, and **NOVA Analytics**.
 
-1. **Phase 1:** Project Planning, Research & Security Audit *(Completed; manual legacy key revocation pending owner confirmation)*
-2. **Phase 2:** System Architecture & Core Application Foundation *(In Progress — 2.1 Docs done, 2.2 Monorepo & DevContainer active)*
+1. **Phase 1:** Project Planning, Research & Security Audit *(Plan completed; manual legacy key revocation pending owner confirmation)*
+2. **Phase 2:** System Architecture & Core Application Foundation *(Active — 2.1 Docs complete, 2.2 Backend & Frontend foundations in progress)*
 3. **Phase 3:** Conversational AI & Multi-LLM Integration *(Planned)*
 4. **Phase 4:** RAG & Knowledge Intelligence *(Planned)*
 5. **Phase 5:** Agentic AI, Memory & Advanced Integrations *(Planned)*
@@ -24,114 +30,110 @@ Long-term platform modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge
 
 ## Technology Stack
 
-- **Cloud Dev Runtime:** GitHub Codespaces / DevContainer (`Ubuntu 24.04`, Python `3.12`, Node.js `22` LTS, `uv`, `npm`, VS Code for the Web)
-- **Backend (Active Foundation):** Python 3.12, FastAPI, Uvicorn, Pydantic Settings, `uv`, Ruff, Pytest, HTTPX
-- **Frontend (Target — Pending Init in Codespaces):** Next.js (App Router), React, TypeScript (`strict`), Tailwind CSS, shadcn/ui, Lucide React, `npm`
+- **Cloud Dev Environment:** GitHub Codespaces (`Ubuntu 24.04`, Python `3.12`, Node.js `22` LTS, `uv`, `npm`)
+- **Backend (`apps/api`):** Python `3.12`, FastAPI, Uvicorn, Pydantic Settings, `uv`, Ruff, Pytest, HTTPX
+- **Frontend (`apps/web`):** Next.js `^16.5.3` (App Router), React `^19.3.1`, TypeScript `^5.9.3` (`strict`), Tailwind CSS `^4.3.5` (`@tailwindcss/postcss`), ESLint `^9.39.5` (`eslint-config-next ^16.5.3`), Lucide React `^1.96.0`, `clsx`, `tailwind-merge`
 - **Data & AI (Planned Phases 2.5–5):** PostgreSQL, `pgvector`, SQLAlchemy 2.x (async), Alembic, LiteLLM, LangGraph, Redis, S3-compatible storage, MCP, OpenTelemetry / Langfuse
-- **CI/CD:** GitHub Actions, Gitleaks secret scanning
 
-## Monorepo Structure
+## Visual Identity & Design System
+
+NEO NOVA 2.0 replaces conventional neon/blue/purple chatbot styling with a restrained, warm-toned **Espresso Dark** default theme and a **Warm Ivory** light-theme token foundation defined in [`apps/web/src/app/globals.css`](apps/web/src/app/globals.css):
+
+- **Core Tokens:** Espresso Brown (`#241C19`), Dark Cocoa (`#322723`), Cream White (`#F5EDE4`), Muted Taupe (`#B8A398`), Soft Pink (`#F4C2C2`), Pastel Yellow (`#F5D98B`), Warm Brown (`#8B5E3C`), Sage Green (`#A3B899`), Terracotta (`#C76B5B`), and Warm Ivory (`#FFF8EE`).
+- **UI Colour Restrictions:** Blue, cyan, indigo, violet, and purple are excluded from all UI components, links, focus rings, and status indicators.
+
+## Monorepo & Frontend Structure
 
 ```text
 Neo-nova/
-├── .devcontainer/
-│   └── devcontainer.json           # Ubuntu 24.04 + Python 3.12 + Node 22 LTS + uv + npm
+├── .devcontainer/devcontainer.json # Ubuntu 24.04 + Python 3.12 + Node 22 LTS + uv + npm
 ├── .github/workflows/ci.yml        # Gitleaks secret scan + conditional backend/frontend CI
 ├── apps/
-│   ├── api/                        # FastAPI backend foundation
-│   │   ├── src/neonova_api/
-│   │   ├── tests/
-│   │   ├── pyproject.toml
-│   │   └── uv.lock
-│   └── web/                        # Frontend assets (Next.js init pending in Codespaces)
-│       └── public/images/neo-nova-logo.jpg
-├── docs/
-│   ├── architecture/               # System architecture, DB schema, API contracts
-│   ├── planning/                   # PRD, tech stack, roadmap, cloud strategy
-│   └── security/                   # Security architecture & remediation tracker
-├── .env.example                    # Non-secret environment template
+│   ├── api/                        # FastAPI backend foundation (uv.lock committed)
+│   └── web/                        # Next.js App Router frontend
+│       ├── public/images/neo-nova-logo.jpg
+│       ├── src/
+│       │   ├── app/
+│       │   │   ├── api/health/route.ts   # Same-origin proxy -> FastAPI /api/v1/health
+│       │   │   ├── globals.css           # Semantic warm design tokens (Tailwind v4)
+│       │   │   ├── layout.tsx
+│       │   │   └── page.tsx              # Initial foundation landing page
+│       │   ├── components/
+│       │   │   ├── branding/             # BrandHeader, FoundationOverview
+│       │   │   └── status/               # BackendStatusCard (connecting/connected/unavailable)
+│       │   ├── lib/
+│       │   │   ├── api/health.ts         # Typed health client & runtime schema guards
+│       │   │   └── utils.ts              # cn() helper
+│       │   └── types/health.ts
+│       ├── eslint.config.mjs
+│       ├── next.config.ts
+│       ├── package.json
+│       ├── postcss.config.mjs
+│       └── tsconfig.json
+├── docs/                           # planning/, architecture/, security/
+├── .env.example
 ├── .gitattributes
 ├── .gitignore
-├── .nvmrc                          # Node.js 22 LTS target
+├── .nvmrc                          # Node.js 22 LTS
 ├── CHANGELOG.md
 ├── README.md
 └── SECURITY.md
 ```
 
-## GitHub Codespaces Development Workflow
+## Same-Origin API Integration & Environment Configuration
 
-Because the current Windows workstation enforces Application Control restrictions on unsigned development binaries and lacks Node.js 22 LTS and Docker/WSL 2, **GitHub Codespaces** is the primary runtime environment:
+```text
+Browser ──(GET /api/health)──► Next.js Route Handler (:3000) ──(GET /api/v1/health)──► FastAPI (:8000)
+```
 
-- **Antigravity (Local):** Used for architecture planning, code generation, security/diff reviews, documentation updates, and Git branch preparation.
-- **GitHub Codespaces (Cloud Linux):** Used for dependency execution, FastAPI/Next.js dev servers, runtime verification, and integration testing.
+- **Server-Only Proxy Config:** `apps/web/src/app/api/health/route.ts` reads `BACKEND_API_BASE_URL` (default `http://127.0.0.1:8000`) with a 4-second server timeout, paired with an 8-second browser client timeout, `no-store` caching, strict payload validation, and sanitized HTTP `503` error responses.
+- **Environment Loading:**
+  - **Backend (`apps/api`):** `pydantic-settings` checks OS environment variables first, then merges `(".env", "<repo-root>/.env")` left-to-right (so the repository root `.env` takes precedence over `apps/api/.env` for overlapping keys when running from `apps/api`).
+  - **Frontend (`apps/web`):** Next.js does **not** automatically load `.env` from the monorepo root. If overriding `BACKEND_API_BASE_URL`, place it in `apps/web/.env.local` (server-only; never expose backend URLs or secrets via `NEXT_PUBLIC_*`).
 
-### DevContainer Architecture & Runtime Requirements
+## Development Workflow (Local Authoring -> GitHub -> Codespaces)
 
-[`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json) provisions a lightweight non-root (`vscode`) Ubuntu 24.04 environment with:
-- **Python 3.12** and **`uv`**
-- **Node.js 22 LTS** and **`npm`**
-- No heavy database, Redis, or Docker-in-Docker services during Phase 2.2
-- Automatic `postCreateCommand`: runs `cd apps/api && uv sync --locked`, and runs `cd apps/web && npm ci` only when `apps/web/package.json` and `apps/web/package-lock.json` exist.
+1. Author source code, architecture updates, and static reviews locally.
+2. Commit and push the feature branch (`chore/*`, `feat/*`, `fix/*`, `docs/*`) to `origin`.
+3. Resume the **2-core** GitHub Codespace, pull the branch, install dependencies, and execute full-stack runtime tests.
+4. Keep forwarded ports **`3000`** and **`8000`** set to **`private`**; stop/delete inactive Codespaces to stay within monthly core-hour and storage allowances.
+5. Open a Pull Request targeting `main` and wait for GitHub Actions CI to pass before merging.
 
-### Creating Your First Codespace
+## Codespaces Setup & Full-Stack Testing
 
-1. Push the active branch (e.g., `chore/monorepo-foundation`) to `origin`.
-2. On GitHub (`adityasahani001/Neo-nova`), click **Code -> Codespaces -> Create codespace on \<branch\>** (or click the **... -> New with options...** menu):
-   - **Machine type:** `2-core` (4 GB / 8 GB RAM — recommended for quota efficiency)
-   - **Region:** Automatic
-   - **Editor:** VS Code for the Web
-3. Wait for `postCreateCommand` to finish installing backend dependencies via `uv sync --locked`.
+Run all commands from the repository root (`/workspaces/Neo-nova`) or the explicitly indicated working directory in **separate terminals**:
 
-### Private Port Forwarding
-
-- **Port `3000`:** `Next.js Frontend`
-- **Port `8000`:** `FastAPI Backend`
-- GitHub Codespaces defaults all forwarded ports to **`private`** visibility (accessible only to your authenticated GitHub session). Verify in the **PORTS** panel that neither port is ever switched to `public` during development, and never forward database or Redis ports.
-
-### Codespaces Secrets, Compute & Storage Hygiene
-
-- **Secrets Management:** Store development environment secrets in **GitHub Settings -> Codespaces -> User secrets** scoped strictly to `adityasahani001/Neo-nova` (or create an untracked `.env` inside the Codespace only). Never commit `.env` or store personal credentials on an employer workstation.
-- **Compute & Storage Limits:** GitHub Pro (Student Pack) includes 180 core-hours/month (~90 hours on a 2-core machine) and 20 GB storage/month. Set the Codespaces **spending limit to \$0** in GitHub Billing settings.
-- **Idle & Retention Hygiene:** Keep idle timeout at **15 minutes** and retention at **7 days**; explicitly **Stop** codespaces when ending a session and **Delete** old codespaces after merging PRs so stopped containers do not consume monthly storage.
-
-## Local & Codespaces Setup Commands
-
-### Backend (`apps/api`)
-
-Inside Codespaces (automatically synced via `postCreateCommand`):
+### Terminal 1 — Backend (`apps/api`)
 
 ```bash
-cd apps/api
+cd /workspaces/Neo-nova/apps/api
 uv sync --locked
+uv run ruff check .
+uv run pytest -v
 uv run uvicorn neonova_api.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-Verify liveness: `GET http://127.0.0.1:8000/api/v1/health`
+### Terminal 2 — Frontend (`apps/web`)
+
+First-time dependency install & lockfile generation inside Codespaces (`dev` and `start` scripts in `apps/web/package.json` already bind `127.0.0.1:3000`):
 
 ```bash
-cd apps/api
-uv run ruff check .
-uv run pytest
+cd /workspaces/Neo-nova/apps/web
+npm install        # Generates package-lock.json on initial run; use `npm ci` once committed
+npm run lint       # Runs `eslint .`
+npm run typecheck  # Runs `tsc --noEmit`
+npm run build      # Validates production build independence
+npm run dev        # Serves Next.js on http://127.0.0.1:3000
 ```
 
-### Frontend (`apps/web`)
-
-> **Status:** `apps/web` Next.js initialization is pending execution inside the GitHub Codespace (Node.js 22 LTS). Once initialized:
+### Terminal 3 — Integration Verification
 
 ```bash
-cd apps/web
-npm ci
-npm run lint
-npm exec -- tsc --noEmit
-npm run build
+curl -i http://127.0.0.1:8000/api/v1/health
+curl -i http://127.0.0.1:3000/api/health
 ```
 
-## Git Workflow (Antigravity <-> Codespaces)
-
-1. Author or plan changes on a short-lived branch from `main` (`feat/*`, `fix/*`, `docs/*`, `chore/*`) using Conventional Commits.
-2. Push branch to `origin`, then pull/open inside your Codespace for runtime testing (or pull changes back locally after testing in Codespaces).
-3. Open a Pull Request targeting `main` so GitHub Actions CI (`secret-scan`, `backend`, `frontend`) executes and passes before merging.
-4. Preserve `legacy/v1` and tag `v1.0.0` untouched.
+Verify in the browser that `NEO NOVA 2.0` renders with warm Espresso/Soft Pink styling, displays `Connected` when FastAPI is running, transitions cleanly to `Backend unavailable` with a working `Retry` button when FastAPI is stopped, and maintains private port visibility on `3000` and `8000`.
 
 ## Documentation & Security
 
