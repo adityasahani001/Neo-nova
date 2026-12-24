@@ -12,16 +12,16 @@ NEO NOVA 2.0 is the structured rebuild of NEO NOVA into a production-oriented **
 | :--- | :--- | :--- |
 | **Backend (`apps/api`)** | Implemented & Runtime-Validated | FastAPI liveness (`GET /api/v1/health`), `uv.lock`, Ruff & Pytest validated inside GitHub Codespaces (Ubuntu 24.04, Python 3.12). |
 | **Frontend (`apps/web`)** | Implemented & Runtime-Validated | Next.js App Router foundation, warm semantic design tokens, landing interface, same-origin `/api/health` proxy, failure/recovery states, `package-lock.json`, ESLint, TypeScript, and production build validated inside GitHub Codespaces (Node.js 22 LTS). |
-| **GitHub Actions CI** | Configured (Awaiting PR Run) | `secret-scan`, `detect`, `backend`, and `frontend` jobs are configured; workflow executes on Pull Requests targeting `main`, pushes to `main`, or manual dispatch. |
-| **Historical V1 Key Remediation** | Pending Owner Confirmation | Manual revocation of legacy v1 Google/Gemini keys, Custom Search `CX` review, and GCP billing audit remain tracked in [`docs/security/SECURITY_REMEDIATION.md`](docs/security/SECURITY_REMEDIATION.md). |
+| **GitHub Actions CI** | Configured (Pending PR Run) | `secret-scan`, `detect`, `backend`, and `frontend` jobs are configured; execution and final merge into `main` remain pending Pull Request validation. |
+| **Historical V1 Key Remediation** | Owner-Confirmed (24 Dec 2026) | Repository owner confirmed API key revocation, Programmable Search `CX` review, and GCP billing review on 24 December 2026; full audit record preserved in [`docs/security/SECURITY_REMEDIATION.md`](docs/security/SECURITY_REMEDIATION.md). |
 | **Future Platform Features** | Not Implemented | Authentication, PostgreSQL/migrations, multi-LLM routing, RAG, LangGraph agents, Redis, MCP, and cloud production deployment are planned for Phases 2.3–6. |
 
 ## Product Vision & Six-Phase Roadmap
 
 Planned workspace modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge**, **NOVA Research**, **NOVA Agents**, **NOVA Memory**, **NOVA Connect**, and **NOVA Analytics**.
 
-1. **Phase 1:** Project Planning, Research & Security Audit *(Plan completed; manual legacy key revocation pending owner confirmation)*
-2. **Phase 2:** System Architecture & Core Application Foundation *(Active — 2.1 Docs complete, 2.2 Foundation validated)*
+1. **Phase 1:** Project Planning, Research & Security Audit *(Completed; historical credential remediation confirmed by owner on 24 December 2026)*
+2. **Phase 2:** System Architecture & Core Application Foundation *(Active — 2.1 Docs complete, 2.2 Foundation validated in Codespaces; CI PR run & merge to `main` pending)*
 3. **Phase 3:** Conversational AI & Multi-LLM Integration *(Planned)*
 4. **Phase 4:** RAG & Knowledge Intelligence *(Planned)*
 5. **Phase 5:** Agentic AI, Memory & Advanced Integrations *(Planned)*

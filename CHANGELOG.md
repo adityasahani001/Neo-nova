@@ -21,7 +21,7 @@ All notable changes to **NEO NOVA** are documented in this file following [Keep 
 - Removed legacy backend runtime files (`app.py`, `requirements.txt`), legacy binary artifacts (`assets/Neo Nova – AI Assistant Chat Interface.png`, `docs/Neo-Nova-The-Futuristic-AI-Chatbot .pptx`, `docs/PROJECT NEO NOVA REPORT.pdf`), and remaining V1 root frontend files (`index.html`, `script.js`, `style.css`, `N.jpg`) from the V2 branch; preserved permanently in `legacy/v1` and tag `v1.0.0`.
 
 ### Security
-- Documented pending manual revocation of historical v1 API keys (`2019c15`, `4b2e1db`, `92a2a85`), Programmable Search `CX` review, and GCP billing audit, separated from V2 preventive controls.
+- Recorded owner-confirmed historical security remediation completed on **24 December 2026** (revocation of exposed legacy V1 `API_KEY_GEMINI` and `API_KEY_GOOGLE` keys from `2019c15`/`4b2e1db`, review of Programmable Search Engine `CX`, and Google Cloud billing/usage review), while preserving historical audit records and separating owner-confirmed cloud actions from independently verified V2 repository controls *(GitHub Actions CI run and merge to `main` remain pending)*.
 
 ## [1.0.0] — Preserved on `legacy/v1` and Tag `v1.0.0`
 
