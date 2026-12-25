@@ -5,7 +5,18 @@ All notable changes to **NEO NOVA** are documented in this file following [Keep 
 ## [Unreleased] — NEO NOVA 2.0 (`main`)
 
 ### Added
-- Phase 2.3 core backend foundation on `feat/backend-foundation` *(Codespaces runtime validation completed; PR and CI pending)*:
+- Phase 2.4 frontend application foundation on `feat/frontend-foundation` *(source implemented; Codespaces lockfile sync, runtime/browser validation, and PR CI pending)*:
+  - Modular App Router workspace layout under `src/app/(workspace)/` (`/` -> `/chat`, `/chat/[id]`, `/settings`, `loading.tsx`) with Next.js 16 async route parameters and clean unknown-thread fallback UI.
+  - Responsive `WorkspaceShell` featuring collapsible desktop sidebar, native HTML `<dialog>` mobile navigation drawer (Escape handling, focus restoration, background scroll lock, safe-area insets, conditional drawer mounting), short-height sidebar scrollability, `useId()`-scoped `SidebarHistory` search, `WorkspaceHeader`, and `ModuleNav` (active `NOVA Chat` + 7 clearly badged `Planned` modules).
+  - Warm workspace design system refinements in `globals.css`: non-circular `--font-sans`/`--font-mono` token mapping, verified Espresso Dark & Warm Ivory Light interactive contrast, zero blue/cyan/indigo/violet/purple UI accents, temporary warm geometric `BrandMark`, and unmodified legacy `neo-nova-logo.jpg`.
+  - Safe Markdown rendering stack (`react-markdown@10.1.0`, `remark-gfm@4.0.1`, `rehype-sanitize@6.0.0`) disabling raw HTML and images, rejecting protocol-relative/backslash/control-char URL bypasses while restricting protocols (`http:`, `https:`, `mailto:`), enclosing wide GFM tables, and providing inert `CodeBlock` syntax containers with copy success/failure feedback.
+  - Chat workspace UI (`WelcomeScreen`, non-auto-submitting `SuggestedPromptCards`, explicitly tagged `Preview Data` threads, WAI-ARIA keyboard-navigable `ModelSelector`, wrap-safe `MessageItem` with copy failure feedback, `MessageLoadingState`, `WorkspaceErrorBanner`, `EmptyConversationState`, and IME-safe multiline `ChatComposer` preserving local drafts without simulating AI completions).
+  - Focused lightweight state contexts (`ThemeProvider` with zero-FOUC init and `useSyncExternalStore`, single shared `HealthProvider`, and `WorkspacePreferencesProvider` storing non-sensitive UI preferences only).
+
+## [0.3.0-phase2.3] — PR #3 (`093b09e`)
+
+### Added
+- Phase 2.3 core backend foundation merged into `main` via PR #3 (`093b09e`):
   - Modular `neonova_api` layout (`core/`, `api/v1/`, `schemas/`), `create_app()` factory, and FastAPI `lifespan` state management.
   - Centralized `pydantic-settings` configuration with deterministic `.env` paths, `CORS_ORIGINS` parsing, wildcard-with-credentials rejection, and production docs/OpenAPI hiding.
   - Pure ASGI `RequestContextMiddleware` (`X-Request-ID` validation/propagation, duration tracking, ASGI `StreamingResponse` body pass-through without buffering, security headers, contextvar cleanup; incremental network streaming verification deferred until SSE integration).
