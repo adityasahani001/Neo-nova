@@ -27,10 +27,20 @@ _SENSITIVE_EXACT_KEYS = frozenset(
         "x-api-key",
         "credentials",
         "database_url",
+        "migration_database_url",
+        "test_database_url",
+        "db_url",
+        "dsn",
+        "connection_string",
+        "sql_params",
+        "message_content",
     }
 )
-_SENSITIVE_SUFFIXES = ("_password", "_secret", "_token", "_api_key", "_key")
+_SENSITIVE_SUFFIXES = ("_password", "_secret", "_token", "_api_key", "_key", "_dsn")
 _BEARER_PATTERN = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*")
+_POSTGRES_CREDENTIAL_PATTERN = re.compile(
+    r"(?i)\b(postgres(?:ql)?(?:\+[a-z0-9_.-]+)?://)([^\s/@]+(?::[^\s/@]*)?)@"
+)
 
 
 def _is_sensitive_key(key: str) -> bool:
@@ -38,6 +48,11 @@ def _is_sensitive_key(key: str) -> bool:
     if normalized in _SENSITIVE_EXACT_KEYS:
         return True
     return normalized.endswith(_SENSITIVE_SUFFIXES)
+
+
+def _scrub_string(text: str) -> str:
+    cleaned = _BEARER_PATTERN.sub("Bearer [REDACTED]", text)
+    return _POSTGRES_CREDENTIAL_PATTERN.sub(r"\1[REDACTED]@", cleaned)
 
 
 def _redact_value(value: Any, *, key_hint: str | None = None) -> Any:
@@ -54,7 +69,7 @@ def _redact_value(value: Any, *, key_hint: str | None = None) -> Any:
     if isinstance(value, tuple):
         return tuple(_redact_value(item) for item in value)
     if isinstance(value, str):
-        return _BEARER_PATTERN.sub("Bearer [REDACTED]", value)
+        return _scrub_string(value)
     return value
 
 
@@ -63,7 +78,7 @@ def redact_sensitive_processor(
     _method_name: str,
     event_dict: dict[str, Any],
 ) -> dict[str, Any]:
-    """Recursively redact configured sensitive keys and bearer tokens from structured logs."""
+    """Recursively redact configured sensitive keys, bearer tokens, and DB credentials."""
     return {
         key: _redact_value(value, key_hint=key)
         for key, value in event_dict.items()
@@ -155,11 +170,11 @@ def configure_logging(log_level: str, app_env: str) -> None:
         ):
             server_logger.addFilter(UvicornExceptionFilter())
 
-
-    # Prevent routine HTTP client logs from exposing sensitive URLs.
+    # Prevent routine HTTP and SQL client logs from exposing credentials or SQL parameters.
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
-
+    logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
+    logging.getLogger("sqlalchemy.pool").setLevel(logging.WARNING)
 
 
 def get_logger(name: str) -> structlog.stdlib.BoundLogger:

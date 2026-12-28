@@ -6,6 +6,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any, Literal
+from urllib.parse import parse_qs, urlsplit
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
@@ -16,9 +17,43 @@ _API_ENV = _API_DIR / ".env"
 _ROOT_ENV = _REPO_ROOT / ".env"
 
 _DEV_DEFAULT_ORIGINS = ["http://127.0.0.1:3000", "http://localhost:3000"]
+_PROTECTED_ENVS = frozenset({"staging", "production"})
+_INSECURE_SSL_MODES = frozenset({"disable", "allow", "prefer"})
 
 AppEnv = Literal["development", "test", "staging", "production"]
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]
+SslMode = Literal["disable", "allow", "prefer", "require", "verify-ca", "verify-full"]
+
+
+def normalize_postgres_url(raw_url: str) -> str:
+    """Normalize standard PostgreSQL URL schemes to postgresql+psycopg:// verbatim.
+
+    Preserves encoded passwords, usernames, query parameters, and hostnames without
+    re-encoding components.
+    """
+    stripped = raw_url.strip()
+    if not stripped:
+        raise ValueError("Database URL cannot be empty.")
+
+    lowered = stripped.lower()
+    if lowered.startswith("postgres://"):
+        normalized = "postgresql+psycopg://" + stripped[len("postgres://") :]
+    elif lowered.startswith("postgresql://"):
+        normalized = "postgresql+psycopg://" + stripped[len("postgresql://") :]
+    elif lowered.startswith("postgresql+psycopg://"):
+        normalized = "postgresql+psycopg://" + stripped[len("postgresql+psycopg://") :]
+    else:
+        raise ValueError(
+            "Database URL must use a PostgreSQL scheme (postgresql+psycopg://, "
+            "postgresql://, or postgres://)."
+        )
+
+    parsed = urlsplit(normalized)
+    if not parsed.hostname:
+        raise ValueError("Database URL must include a valid hostname.")
+    if not parsed.path or parsed.path == "/":
+        raise ValueError("Database URL must include a database name.")
+    return normalized
 
 
 class Settings(BaseSettings):
@@ -41,6 +76,21 @@ class Settings(BaseSettings):
     cors_allow_credentials: bool = True
     docs_enabled: bool | None = None
 
+    database_url: str | None = None
+    migration_database_url: str | None = None
+    test_database_url: str | None = None
+    db_required: bool | None = None
+    db_use_pooler: bool | None = None
+    db_ssl_mode: SslMode | None = None
+    db_pool_size: int = Field(default=5, ge=1, le=50)
+    db_max_overflow: int = Field(default=5, ge=0, le=50)
+    db_pool_timeout_seconds: float = Field(default=10.0, gt=0, le=120.0)
+    db_pool_recycle_seconds: int = Field(default=1800, ge=60, le=86400)
+    db_connect_timeout_seconds: int = Field(default=10, ge=1, le=60)
+    db_statement_timeout_ms: int = Field(default=10000, ge=500, le=120000)
+    db_ready_timeout_seconds: float = Field(default=2.0, gt=0, le=15.0)
+    db_integration_tests: bool = False
+
     model_config = SettingsConfigDict(
         env_file=(str(_API_ENV), str(_ROOT_ENV)),
         env_file_encoding="utf-8",
@@ -61,6 +111,27 @@ class Settings(BaseSettings):
             return value.strip().upper()
         return value
 
+    @field_validator("db_ssl_mode", mode="before")
+    @classmethod
+    def _normalize_ssl_mode(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, str):
+            cleaned = value.strip().lower()
+            return cleaned or None
+        return value
+
+    @field_validator("database_url", "migration_database_url", "test_database_url", mode="before")
+    @classmethod
+    def _validate_optional_database_url(cls, value: Any) -> str | None:
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ValueError("Database URL must be a string.")
+        if not value.strip():
+            return None
+        return normalize_postgres_url(value)
+
     @field_validator("cors_origins", mode="before")
     @classmethod
     def _parse_cors_origins(cls, value: Any) -> list[str]:
@@ -80,6 +151,25 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in raw.split(",") if origin.strip()]
         raise ValueError("CORS_ORIGINS must be a comma-separated string or JSON string list.")
 
+    @staticmethod
+    def _validate_protected_tls(url: str, label: str, configured_ssl_mode: SslMode | None) -> None:
+        parsed = urlsplit(url)
+        query_ssl = parse_qs(parsed.query, keep_blank_values=True).get("sslmode")
+        if query_ssl:
+            mode = query_ssl[-1].strip().lower()
+            if mode in _INSECURE_SSL_MODES or (mode and mode not in ("verify-full", "verify-ca")):
+                raise ValueError(
+                    f"{label} sslmode query parameter must enforce certificate verification "
+                    "(verify-full or verify-ca) in staging/production."
+                )
+        if configured_ssl_mode is not None and configured_ssl_mode not in (
+            "verify-full",
+            "verify-ca",
+        ):
+            raise ValueError(
+                "DB_SSL_MODE must be verify-full or verify-ca in staging/production."
+            )
+
     @model_validator(mode="after")
     def _apply_env_defaults_and_security_guards(self) -> Settings:
         if "cors_origins" not in self.model_fields_set and self.app_env in (
@@ -92,6 +182,17 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Wildcard CORS origin '*' is not permitted when credentials are enabled."
             )
+
+        if self.app_env in _PROTECTED_ENVS:
+            if self.database_url is not None:
+                self._validate_protected_tls(self.database_url, "DATABASE_URL", self.db_ssl_mode)
+            if self.migration_database_url is not None:
+                self._validate_protected_tls(
+                    self.migration_database_url,
+                    "MIGRATION_DATABASE_URL",
+                    self.db_ssl_mode,
+                )
+
         return self
 
     @property
@@ -100,6 +201,59 @@ class Settings(BaseSettings):
         if self.docs_enabled is not None:
             return self.docs_enabled
         return self.app_env != "production"
+
+    @property
+    def requires_database(self) -> bool:
+        """Return whether database readiness is mandatory in this environment.
+
+        Staging and production always require a working database regardless of DB_REQUIRED.
+        """
+        if self.app_env in _PROTECTED_ENVS:
+            return True
+        if self.db_required is not None:
+            return self.db_required
+        return self.database_url is not None
+
+    @property
+    def effective_ssl_mode(self) -> SslMode | None:
+        """Return TLS sslmode applied when creating runtime/migration database connections."""
+        if self.db_ssl_mode is not None:
+            return self.db_ssl_mode
+        if self.app_env in _PROTECTED_ENVS:
+            return "verify-full"
+        return None
+
+    @property
+    def is_pooled_connection(self) -> bool:
+        """Return whether runtime connections target a connection pooler."""
+        if self.db_use_pooler is not None:
+            return self.db_use_pooler
+        if self.database_url is None:
+            return False
+        host = (urlsplit(self.database_url).hostname or "").lower()
+        return "-pooler." in host
+
+    def resolve_migration_url(self) -> str:
+        """Return explicit migration URL without silent pooled fallback in protected envs."""
+        if self.app_env in _PROTECTED_ENVS:
+            if not self.migration_database_url:
+                raise ValueError(
+                    "MIGRATION_DATABASE_URL is required in staging and production environments."
+                )
+            return self.migration_database_url
+
+        if self.migration_database_url:
+            return self.migration_database_url
+
+        if self.database_url:
+            if self.is_pooled_connection:
+                raise ValueError(
+                    "MIGRATION_DATABASE_URL must be configured separately when DATABASE_URL "
+                    "targets a pooled endpoint."
+                )
+            return self.database_url
+
+        raise ValueError("MIGRATION_DATABASE_URL or direct DATABASE_URL must be configured.")
 
 
 @lru_cache(maxsize=1)

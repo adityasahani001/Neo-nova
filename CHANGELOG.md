@@ -5,7 +5,18 @@ All notable changes to **NEO NOVA** are documented in this file following [Keep 
 ## [Unreleased] — NEO NOVA 2.0 (`main`)
 
 ### Added
-- Phase 2.4 UI/UX refinement and **Usage & Costs** dashboard foundation on `feat/frontend-foundation` *(prior foundation validated in Codespaces at `75b3e99` / `6e32f18`; post-refinement Codespaces & PR CI re-validation pending)*:
+- Phase 2.5 PostgreSQL database foundation on `feat/database-foundation` *(source implemented; Codespaces `uv.lock` sync, PostgreSQL 16 integration tests, and PR CI validation pending)*:
+  - Added `sqlalchemy[asyncio]>=2.0.36,<3.0.0`, `psycopg[binary]>=3.2.0,<4.0.0`, and `alembic>=1.14.0,<2.0.0` to `apps/api/pyproject.toml`.
+  - Extended Pydantic `Settings` with safe PostgreSQL URL dialect normalization (preserving percent-encoded credentials), explicit direct migration URL resolution (`MIGRATION_DATABASE_URL`), TLS `verify-full` enforcement in protected environments, pool/timeout configuration, and environment-aware `requires_database` policy.
+  - Built async database layer (`db/base.py`, `db/monetary.py`, `db/session.py`, `db/dependencies.py`, `db/pricing.py`) with lifespan `AsyncEngine` disposal, Neon/PgBouncer conservative `prepare_threshold=None` pooled handling, `Decimal` precision guards (`NUMERIC(14, 8)`/`NUMERIC(14, 4)` plus DB-level `NaN`/`Infinity` rejection), `pg_advisory_xact_lock` pricing overlap protection, and bounded `SELECT 1` readiness checks.
+  - Implemented 7 PostgreSQL 16 ORM entities (`users`, `user_preferences`, `conversations`, `messages`, `model_pricing`, `usage_events`, `budgets`) featuring functional lowercase email uniqueness, explicit `updated_at` updates, composite ownership FKs + `conv_requires_user` ownership integrity (`BEFORE DELETE` cleanup preserving usage rows), `ON DELETE RESTRICT` on referenced pricing, nullable unknown usage/cost metrics, and active-budget uniqueness.
+  - Created credential-free async Alembic environment (`alembic/`) and initial revision `20261228_0001_initial_database_foundation.py` supporting `upgrade`/`downgrade`/`check`.
+  - Updated `/api/v1/ready` (`not_configured` in optional dev/test, `503` when DB required/missing or unreachable, `200` `ok` when connected), hardened `logging.py` DB credential redaction, added unit & disposable PostgreSQL 16 integration tests, and added a `postgres:16` service container to `.github/workflows/ci.yml`.
+
+## [0.4.0-phase2.4] — PR #4 (`2eb0734`)
+
+### Added
+- Phase 2.4 UI/UX refinement and **Usage & Costs** dashboard foundation merged into `main` via PR #4 (`2eb0734`) *(automated GitHub Actions CI checks passed; full manual browser verification deferred until full runtime integration)*:
   - Dedicated `/usage` route (`UsageDashboard`, `types/usage.ts`, `lib/data/usage-foundation.ts`) with four primary KPI cards (`Total API Cost`, `Total Requests`, `Total Tokens`, `Average Cost per Request`) using `—` unavailable indicators, honest empty-state notice, Cost Breakdown metadata, and Budget & Limits overview without fabricated metrics or charting packages.
   - Multi-tone warm dark/light palette in `globals.css`: Deep Charcoal workspace (`#191817`), Warm Espresso sidebar (`#26211F`), Soft Cocoa elevated surfaces (`#332B28`), Pastel Pink (`#F2B8C6`), Muted Gold (`#E8C77B`), Sage (`#A3B899`), Terracotta (`#D68C78`), Warm Ivory (`#FAF7F2`), and Light mode ivory/beige/charcoal contrast tokens.
   - Streamlined consumer chat workspace: centered `WelcomeScreen` with `"What can I help you with?"`, centered `"Ask NEO NOVA anything..."` composer, `Write`/`Research`/`Code`/`Learn` starter prompt chips with overwrite protection, non-destructive `New Chat` draft confirmation (`ChatDraftProvider`), simplified `NOVA Auto` `ModelSelector`, honest empty `Chat History` with disabled `"Search chats"` until persistence arrives, and hidden unimplemented sidebar modules.

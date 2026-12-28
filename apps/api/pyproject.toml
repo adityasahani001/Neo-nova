@@ -4,8 +4,11 @@ version = "0.1.0"
 description = "NEO NOVA 2.0 backend API foundation."
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.14.0,<2.0.0",
     "fastapi>=0.115.0,<1.0.0",
+    "psycopg[binary]>=3.2.0,<4.0.0",
     "pydantic-settings>=2.6.0,<3.0.0",
+    "sqlalchemy[asyncio]>=2.0.36,<3.0.0",
     "structlog>=24.4.0,<26.0.0",
     "uvicorn[standard]>=0.32.0,<1.0.0",
 ]
@@ -41,3 +44,6 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "integration: PostgreSQL database integration tests requiring TEST_DATABASE_URL",
+]

@@ -71,6 +71,20 @@ jobs:
     needs: detect
     if: needs.detect.outputs.has_api == 'true'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: neonova_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
         working-directory: apps/api
@@ -91,8 +105,12 @@ jobs:
       - name: Run Ruff lint
         run: uv run ruff check .
 
-      - name: Run Pytest smoke tests
-        run: uv run pytest
+      - name: Run Pytest unit and PostgreSQL integration suites
+        env:
+          APP_ENV: test
+          DB_INTEGRATION_TESTS: "true"
+          TEST_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:5432/neonova_test
+        run: uv run pytest -v
 
   frontend:
     name: Frontend CI (Node.js 22 / Next.js)
