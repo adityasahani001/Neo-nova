@@ -5,11 +5,11 @@ import { Menu, PanelLeftOpen } from "lucide-react";
 
 import { ModelSelector } from "@/components/chat/model-selector";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
-import { BackendStatusPill } from "@/components/status/backend-status-pill";
 import { Button } from "@/components/ui/button";
 
 interface WorkspaceHeaderProps {
-  title: string;
+  title: string | null;
+  showModelSelector: boolean;
   sidebarCollapsed: boolean;
   onExpandDesktopSidebar: () => void;
   onOpenMobileDrawer: () => void;
@@ -18,13 +18,14 @@ interface WorkspaceHeaderProps {
 
 export function WorkspaceHeader({
   title,
+  showModelSelector,
   sidebarCollapsed,
   onExpandDesktopSidebar,
   onOpenMobileDrawer,
   mobileMenuButtonRef,
 }: WorkspaceHeaderProps) {
   return (
-    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border bg-background/95 px-3 backdrop-blur-xs sm:px-5">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-background/95 px-3 backdrop-blur-xs sm:px-5">
       <div className="flex min-w-0 items-center gap-2">
         <Button
           ref={mobileMenuButtonRef}
@@ -50,17 +51,14 @@ export function WorkspaceHeader({
           </Button>
         )}
 
-        <div className="hidden min-w-0 sm:block">
-          <h1 className="truncate text-sm font-semibold text-foreground">{title}</h1>
-        </div>
+        {showModelSelector && <ModelSelector />}
 
-        <div className="sm:pl-1">
-          <ModelSelector />
-        </div>
+        {title && (
+          <h1 className="truncate text-sm font-semibold text-foreground">{title}</h1>
+        )}
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <BackendStatusPill />
         <ThemeToggle />
       </div>
     </header>

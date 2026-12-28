@@ -1,48 +1,57 @@
 @import "tailwindcss";
 
 /*
- * NEO NOVA 2.0 Semantic Design Tokens
- * Default: Dark Theme (Espresso Brown #241C19 + Dark Cocoa #322723 + Soft Pink #F4C2C2)
- * Light Theme: .light (Warm Ivory #FFF8EE + Cream #F7EEE2 + Warm Brown #6F4C34)
- * Prohibited colours (excluded strictly): blue, cyan, indigo, violet, purple
+ * NEO NOVA 2.0 Multi-Tone Design Tokens
+ * Dark Theme (default): Deep Charcoal workspace (#191817), Warm Espresso sidebar (#26211F),
+ *   Soft Cocoa elevated/composer surfaces (#332B28), Pastel Pink (#F2B8C6), Muted Gold (#E8C77B).
+ * Light Theme (.light): Warm Ivory workspace (#FAF7F2), Soft Beige sidebar (#F2EAE0),
+ *   Near-White elevated cards (#FFFDF9), Dark Charcoal text (#1E1B19).
+ * Prohibited accents (excluded strictly): blue, cyan, indigo, violet, purple
  */
 
 :root,
 .dark {
-  --background: #241c19;
-  --foreground: #f5ede4;
-  --card: #322723;
-  --card-foreground: #f5ede4;
-  --popover: #322723;
-  --popover-foreground: #f5ede4;
-  --primary: #f4c2c2;
-  --primary-foreground: #241c19;
-  --primary-border: #d79c9c;
-  --secondary: #3f312c;
-  --secondary-foreground: #f5ede4;
-  --accent: #f5d98b;
-  --accent-foreground: #241c19;
-  --accent-border: #a78942;
-  --muted: #2d231f;
-  --muted-foreground: #b8a398;
-  --border: #6f4c34;
-  --input: #6f4c34;
-  --ring: #f4c2c2;
-  --link: #f4c2c2;
-  --link-hover: #f5d98b;
-  --code-inline: #f5d98b;
-  --surface-subtle: #2b211e;
-  --surface-hover: #3a2d28;
-  --user-bubble: #3d2f2a;
-  --user-bubble-foreground: #f5ede4;
+  --background: #191817;
+  --foreground: #faf7f2;
+  --sidebar: #26211f;
+  --sidebar-foreground: #faf7f2;
+  --card: #332b28;
+  --card-foreground: #faf7f2;
+  --composer: #332b28;
+  --popover: #2e2724;
+  --popover-foreground: #faf7f2;
+  --primary: #f2b8c6;
+  --primary-foreground: #191817;
+  --primary-border: #d993a4;
+  --secondary: #2d2623;
+  --secondary-foreground: #faf7f2;
+  --accent: #e8c77b;
+  --accent-foreground: #191817;
+  --accent-border: #b8984c;
+  --muted: #26211f;
+  --muted-foreground: #a69b92;
+  --border: #433a35;
+  --input: #4a403a;
+  --ring: #f2b8c6;
+  --link: #f2b8c6;
+  --link-hover: #e8c77b;
+  --pink-accent: #f2b8c6;
+  --gold-accent: #e8c77b;
+  --code-inline: #e8c77b;
+  --surface-subtle: #221e1c;
+  --surface-hover: #3b322f;
+  --nav-active: #392c2e;
+  --nav-active-foreground: #faf7f2;
+  --user-bubble: #2d2623;
+  --user-bubble-foreground: #faf7f2;
   --success: #a3b899;
-  --success-foreground: #241c19;
-  --warning: #f5d98b;
-  --warning-foreground: #241c19;
-  --destructive: #c76b5b;
-  --destructive-foreground: #241c19;
-  --destructive-text: #e8998b;
-  --warm-accent: #c98f63;
+  --success-foreground: #191817;
+  --warning: #e8c77b;
+  --warning-foreground: #191817;
+  --destructive: #d68c78;
+  --destructive-foreground: #191817;
+  --destructive-text: #d68c78;
+  --warm-accent: #e8c77b;
   --radius: 0.75rem;
 
   /* Non-circular base font variables referenced cleanly by @theme inline */
@@ -53,40 +62,47 @@
 }
 
 .light {
-  --background: #fff8ee;
-  --foreground: #241c19;
-  --card: #f7eee2;
-  --card-foreground: #241c19;
+  --background: #faf7f2;
+  --foreground: #1e1b19;
+  --sidebar: #f2eae0;
+  --sidebar-foreground: #1e1b19;
+  --card: #fffdf9;
+  --card-foreground: #1e1b19;
+  --composer: #fffdf9;
   --popover: #fffdf9;
-  --popover-foreground: #241c19;
-  --primary: #f4c2c2;
-  --primary-foreground: #241c19;
-  --primary-border: #b87c7c;
-  --secondary: #ede0cf;
-  --secondary-foreground: #241c19;
-  --accent: #f5d98b;
-  --accent-foreground: #241c19;
-  --accent-border: #9a7424;
-  --muted: #efe4d5;
-  --muted-foreground: #5e483d;
-  --border: #c5a78e;
-  --input: #b89578;
-  --ring: #6f4c34;
-  --link: #7c382f;
-  --link-hover: #4d221c;
-  --code-inline: #6f4c34;
-  --surface-subtle: #f3e8d9;
-  --surface-hover: #ead9c5;
-  --user-bubble: #efe2d2;
-  --user-bubble-foreground: #241c19;
-  --success: #4a6640;
-  --success-foreground: #fff8ee;
-  --warning: #875d16;
-  --warning-foreground: #fff8ee;
-  --destructive: #a94939;
-  --destructive-foreground: #fff8ee;
-  --destructive-text: #8c3426;
-  --warm-accent: #8b5e3c;
+  --popover-foreground: #1e1b19;
+  --primary: #f2b8c6;
+  --primary-foreground: #1e1b19;
+  --primary-border: #c78293;
+  --secondary: #efe6da;
+  --secondary-foreground: #1e1b19;
+  --accent: #e8c77b;
+  --accent-foreground: #1e1b19;
+  --accent-border: #a88332;
+  --muted: #efe6da;
+  --muted-foreground: #635952;
+  --border: #ddd1c4;
+  --input: #cbbbae;
+  --ring: #9e475d;
+  --link: #9e475d;
+  --link-hover: #6e3140;
+  --pink-accent: #9e475d;
+  --gold-accent: #8a6518;
+  --code-inline: #635952;
+  --surface-subtle: #f4ede3;
+  --surface-hover: #eae0d2;
+  --nav-active: #f4e3e6;
+  --nav-active-foreground: #1e1b19;
+  --user-bubble: #efe6da;
+  --user-bubble-foreground: #1e1b19;
+  --success: #48663e;
+  --success-foreground: #faf7f2;
+  --warning: #8a6518;
+  --warning-foreground: #faf7f2;
+  --destructive: #9e4b39;
+  --destructive-foreground: #faf7f2;
+  --destructive-text: #9e4b39;
+  --warm-accent: #8a6518;
   --radius: 0.75rem;
 
   color-scheme: light;
@@ -95,8 +111,11 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-composer: var(--composer);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -114,9 +133,13 @@
   --color-ring: var(--ring);
   --color-link: var(--link);
   --color-link-hover: var(--link-hover);
+  --color-pink-accent: var(--pink-accent);
+  --color-gold-accent: var(--gold-accent);
   --color-code-inline: var(--code-inline);
   --color-surface-subtle: var(--surface-subtle);
   --color-surface-hover: var(--surface-hover);
+  --color-nav-active: var(--nav-active);
+  --color-nav-active-foreground: var(--nav-active-foreground);
   --color-user-bubble: var(--user-bubble);
   --color-user-bubble-foreground: var(--user-bubble-foreground);
   --color-success: var(--success);
@@ -179,12 +202,12 @@
   }
 
   dialog::backdrop {
-    background-color: rgba(36, 28, 25, 0.72);
+    background-color: rgba(25, 24, 23, 0.72);
     backdrop-filter: blur(3px);
   }
 }
 
-/* Warm workspace scrollbar & Markdown prose formatting */
+/* Neutral warm workspace scrollbar & Markdown prose formatting */
 .nova-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
@@ -255,7 +278,7 @@
 
 .nova-prose blockquote {
   margin: 0.85em 0;
-  border-left: 3px solid var(--warm-accent);
+  border-left: 3px solid var(--gold-accent);
   background-color: var(--surface-subtle);
   padding: 0.55rem 0.9rem;
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
@@ -293,7 +316,7 @@
 }
 
 .nova-prose input[type="checkbox"] {
-  accent-color: var(--warm-accent);
+  accent-color: var(--pink-accent);
   margin-right: 0.45rem;
 }
 

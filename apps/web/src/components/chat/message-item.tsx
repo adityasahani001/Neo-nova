@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Copy, Sparkles, UserRound } from "lucide-react";
 
 import { MarkdownContent } from "@/components/chat/markdown-content";
-import { Badge } from "@/components/ui/badge";
 import { cn, copyTextToClipboard, formatShortDate } from "@/lib/utils";
 import type { ChatMessage } from "@/types/chat";
 
@@ -53,10 +52,10 @@ export function MessageItem({ message }: MessageItemProps) {
           <span
             aria-hidden="true"
             className={cn(
-              "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border",
+              "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border border-border/80",
               isUser
                 ? "bg-user-bubble text-user-bubble-foreground"
-                : "bg-secondary text-warm-accent",
+                : "bg-card text-pink-accent",
             )}
           >
             {isUser ? (
@@ -71,15 +70,9 @@ export function MessageItem({ message }: MessageItemProps) {
           </span>
 
           {message.modelLabel && (
-            <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+            <span className="text-[11px] text-muted-foreground">
               {message.modelLabel}
-            </Badge>
-          )}
-
-          {message.isPreview && (
-            <Badge variant="accent" className="px-1.5 py-0 text-[10px]">
-              Preview Data
-            </Badge>
+            </span>
           )}
         </div>
 
@@ -130,8 +123,8 @@ export function MessageItem({ message }: MessageItemProps) {
         className={cn(
           "min-w-0 rounded-2xl border px-4 py-3.5 shadow-xs",
           isUser
-            ? "max-w-full border-border bg-user-bubble text-user-bubble-foreground sm:max-w-2xl"
-            : "w-full border-border bg-card text-card-foreground",
+            ? "max-w-full border-border/80 bg-user-bubble text-user-bubble-foreground sm:max-w-2xl"
+            : "w-full border-border/80 bg-card text-card-foreground",
         )}
       >
         {isUser ? (

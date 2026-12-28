@@ -1,6 +1,7 @@
+import Link from "next/link";
+
 import { MessageItem } from "@/components/chat/message-item";
 import { EmptyConversationState } from "@/components/chat/workspace-states";
-import { Badge } from "@/components/ui/badge";
 import type { PreviewConversation } from "@/types/chat";
 
 interface MessageListProps {
@@ -13,7 +14,7 @@ export function MessageList({ conversation }: MessageListProps) {
       <div className="flex flex-1 p-4 sm:p-6">
         <EmptyConversationState
           title="No messages in this preview thread"
-          description="This preview conversation currently contains zero messages. Return to NOVA Chat to inspect suggested prompts or compose a local draft."
+          description="This preview fixture currently contains zero messages. Return to Chat to compose a prompt."
         />
       </div>
     );
@@ -26,16 +27,19 @@ export function MessageList({ conversation }: MessageListProps) {
       className="nova-scroll min-h-0 flex-1 overflow-y-auto px-3 py-5 sm:px-6"
     >
       <div className="mx-auto w-full max-w-3xl space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface-subtle px-4 py-2.5 text-xs">
-          <div className="flex items-center gap-2">
-            <Badge variant="accent">Preview Data</Badge>
-            <span className="text-muted-foreground">
-              Static read-only fixture demonstrating safe Markdown, tables, and code blocks.
-            </span>
-          </div>
-          <span className="font-mono text-[11px] text-muted-foreground">
-            No live LLM call executed
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border/70 bg-surface-subtle px-4 py-2 text-xs">
+          <span className="text-muted-foreground">
+            <strong className="font-medium text-foreground">{conversation.title}</strong>
+            {" · "}Read-only preview fixture
           </span>
+          <div className="flex items-center gap-3 text-[11px]">
+            <Link href="/settings?tab=diagnostics" className="underline">
+              Fixtures
+            </Link>
+            <Link href="/chat" className="underline">
+              New Chat
+            </Link>
+          </div>
         </div>
 
         <div className="space-y-6">

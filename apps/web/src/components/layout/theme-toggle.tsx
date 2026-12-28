@@ -18,18 +18,17 @@ export function ThemeToggle({ showLabel = false }: ThemeToggleProps) {
       variant="outline"
       size={showLabel ? "sm" : "icon"}
       onClick={toggleTheme}
-      aria-label={isDark ? "Switch to Warm Ivory Light theme" : "Switch to Espresso Dark theme"}
+      aria-label={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
       aria-pressed={!isDark}
-      title={isDark ? "Espresso Dark (switch to Warm Ivory Light)" : "Warm Ivory Light (switch to Espresso Dark)"}
+      title={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
+      className="border-border/80 bg-surface-subtle hover:bg-surface-hover"
     >
       {isDark ? (
-        <Sun className="h-4 w-4 text-warm-accent" aria-hidden="true" />
+        <Sun className="h-4 w-4 text-gold-accent" aria-hidden="true" />
       ) : (
-        <Moon className="h-4 w-4 text-warm-accent" aria-hidden="true" />
+        <Moon className="h-4 w-4 text-pink-accent" aria-hidden="true" />
       )}
-      {showLabel && (
-        <span>{isDark ? "Espresso Dark" : "Warm Ivory Light"}</span>
-      )}
+      {showLabel && <span>{isDark ? "Dark" : "Light"}</span>}
     </Button>
   );
 }

@@ -80,7 +80,7 @@ export function DialogDrawer({
       }}
       onClick={handleBackdropClick}
       className={cn(
-        "fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(86vw,19.5rem)] max-w-full border-r border-border bg-card p-0 text-card-foreground shadow-xl",
+        "fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(86vw,19.5rem)] max-w-full border-r border-border bg-sidebar p-0 text-sidebar-foreground shadow-xl",
         "pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]",
         "open:flex open:flex-col",
         className,

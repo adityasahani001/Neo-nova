@@ -2,42 +2,43 @@ import type { PreviewModelOption } from "@/types/chat";
 
 export const PREVIEW_MODELS: readonly PreviewModelOption[] = [
   {
-    id: "nova-auto-router",
-    name: "NOVA Auto Router",
-    providerLabel: "LiteLLM Gateway",
-    description: "Adaptive model selection across configured providers.",
-    badge: "Preview UI",
-    availabilityNote: "Live model routing is scheduled for Phase 3.",
+    id: "nova-auto",
+    name: "NOVA Auto",
+    providerLabel: "Adaptive",
+    description: "Automatically selects the best available model for your prompt.",
+    badge: "Preview",
+    availabilityNote: "Preview selection · Connects once AI providers are enabled.",
   },
   {
     id: "gemini-2.5-flash",
     name: "Gemini 2.5 Flash",
     providerLabel: "Google Gemini",
-    description: "Low-latency reasoning and structured tool calling.",
-    badge: "Planned (P3)",
-    availabilityNote: "Requires Phase 3 server-side provider credentials.",
+    description: "Fast everyday reasoning, synthesis, and structured responses.",
+    badge: "Preview",
+    availabilityNote: "Preview selection · Requires server-side provider keys.",
   },
   {
     id: "llama-3.3-70b-groq",
     name: "Llama 3.3 70B",
-    providerLabel: "Groq Inference",
-    description: "Fast open-weights fallback lane for conversational tasks.",
-    badge: "Planned (P3)",
-    availabilityNote: "Requires Phase 3 LiteLLM fallback configuration.",
+    providerLabel: "Groq",
+    description: "High-speed open-weights model for general coding and analysis.",
+    badge: "Preview",
+    availabilityNote: "Preview selection · Connects via LiteLLM gateway.",
   },
 ] as const;
 
-export const DEFAULT_PREVIEW_MODEL_ID = PREVIEW_MODELS[0]?.id ?? "nova-auto-router";
+export const DEFAULT_PREVIEW_MODEL_ID = PREVIEW_MODELS[0]?.id ?? "nova-auto";
 
 export function findPreviewModel(modelId: string): PreviewModelOption {
+  const normalizedId = modelId === "nova-auto-router" ? "nova-auto" : modelId;
   return (
-    PREVIEW_MODELS.find((model) => model.id === modelId) ?? {
-      id: "nova-auto-router",
-      name: "NOVA Auto Router",
-      providerLabel: "LiteLLM Gateway",
-      description: "Adaptive model selection across configured providers.",
-      badge: "Preview UI",
-      availabilityNote: "Live model routing is scheduled for Phase 3.",
+    PREVIEW_MODELS.find((model) => model.id === normalizedId) ?? {
+      id: "nova-auto",
+      name: "NOVA Auto",
+      providerLabel: "Adaptive",
+      description: "Automatically selects the best available model for your prompt.",
+      badge: "Preview",
+      availabilityNote: "Preview selection · Connects once AI providers are enabled.",
     }
   );
 }

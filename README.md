@@ -11,7 +11,7 @@ NEO NOVA 2.0 is the structured rebuild of NEO NOVA into a production-oriented **
 | Area | Status | Notes |
 | :--- | :--- | :--- |
 | **Phase 2.3 Baseline (`main` @ `093b09e`)** | Merged & Validated | Phase 2.3 modular FastAPI backend merged via PR #3 at `093b09e` with 29 automated backend tests passing. |
-| **Frontend (`apps/web` — Phase 2.4)** | Source Implemented (Pending Codespaces & CI Validation) | Implemented responsive AI workspace shell, collapsible sidebar & `<dialog>` mobile drawer, `/chat`, `/chat/[id]`, and `/settings` routes, Espresso Dark / Warm Ivory Light theme system, explicitly labelled Preview Data threads, sanitized `react-markdown` + `remark-gfm` + `rehype-sanitize` renderer, and centralized `/api/health` context. **Pending Codespaces lockfile sync (`package-lock.json`), `npm run lint`, `npm run typecheck`, `npm run build`, browser checks, and PR CI.** |
+| **Frontend (`apps/web` — Phase 2.4)** | UI/UX Refinement Implemented (Pending Codespaces Validation) | Prior Phase 2.4 foundation (`75b3e99` / `6e32f18`) passed `npm ci`, ESLint, TypeScript, production build, and live API connectivity in Codespaces. Current refinement delivers a streamlined consumer chat layout (`/` -> `/chat`, `/chat/[id]`, `/usage`, `/settings`), multi-tone warm dark/light palette, centered welcome composer, draft-loss safeguards, two-tab Settings (**General** & **Diagnostics** with Preview Fixtures), and the `/usage` Usage & Costs dashboard foundation. **Pending Codespaces re-validation and PR CI.** |
 | **Backend (`apps/api`)** | Active (Phase 2.3) | Modular FastAPI application (`core/`, `api/v1/`, `schemas/`), `create_app()`, `/api/v1/health`, `/api/v1/ready`, pure ASGI middleware, `structlog` logging, and 29 async tests preserved unchanged. |
 | **Historical V1 Key Remediation** | Owner-Confirmed (24 Dec 2026) | Repository owner confirmed API key revocation, Programmable Search `CX` review, and GCP billing review on 24 December 2026; full audit record preserved in [`docs/security/SECURITY_REMEDIATION.md`](docs/security/SECURITY_REMEDIATION.md). |
 | **Future Platform Features** | Not Implemented | Database integration (Phase 2.5), authentication and core integration (Phase 2.6), Conversational AI & Multi-LLM integration (Phase 3), RAG (Phase 4), LangGraph agents / Redis / MCP (Phase 5), and cloud production deployment (Phase 6) remain planned. |
@@ -36,9 +36,10 @@ Planned workspace modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge*
 
 ## Visual Identity & Design System
 
-NEO NOVA 2.0 replaces conventional neon/blue/purple chatbot styling with a restrained, warm-toned **Espresso Dark** default theme and a **Warm Ivory** light-theme token foundation defined in [`apps/web/src/app/globals.css`](apps/web/src/app/globals.css):
+NEO NOVA 2.0 replaces conventional neon/blue/purple chatbot styling with a restrained, multi-tone **Dark** default theme and a **Light** theme foundation defined in [`apps/web/src/app/globals.css`](apps/web/src/app/globals.css):
 
-- **Core Tokens:** Espresso Brown (`#241C19`), Dark Cocoa (`#322723`), Cream White (`#F5EDE4`), Muted Taupe (`#B8A398`), Soft Pink (`#F4C2C2`), Pastel Yellow (`#F5D98B`), Warm Brown (`#8B5E3C`), Sage Green (`#A3B899`), Terracotta (`#C76B5B`), and Warm Ivory (`#FFF8EE`).
+- **Dark Theme Reference Tokens:** Deep Charcoal workspace (`#191817`), Warm Espresso sidebar (`#26211F`), Soft Cocoa elevated cards & composer (`#332B28`), Warm Ivory text (`#FAF7F2`), Muted Taupe secondary text (`#A69B92`), Pastel Pink primary accent (`#F2B8C6`), Muted Gold secondary accent (`#E8C77B`), Sage Green (`#A3B899`), and Terracotta (`#D68C78`).
+- **Light Theme Reference Tokens:** Warm Ivory background (`#FAF7F2`), Soft Beige sidebar (`#F2EAE0`), Near-White elevated cards (`#FFFDF9`), Dark Charcoal text (`#1E1B19`), and contrast-verified pink (`#9E475D`), gold (`#8A6518`), sage (`#48663E`), and terracotta (`#9E4B39`) accents.
 - **UI Colour Restrictions:** Blue, cyan, indigo, violet, and purple are excluded from all UI components, links, focus rings, and status indicators. *(Note: the preserved legacy logo asset retains its original artwork until a separate future logo redesign task.)*
 
 ## Monorepo & Frontend Structure
@@ -62,27 +63,29 @@ Neo-nova/
 │       ├── src/
 │       │   ├── app/
 │       │   │   ├── (workspace)/
-│       │   │   │   ├── chat/                 # /chat welcome & /chat/[id] preview routes
-│       │   │   │   ├── settings/             # /settings preferences & diagnostics
+│       │   │   │   ├── chat/                 # /chat welcome & /chat/[id] preview fixtures
+│       │   │   │   ├── settings/             # /settings (General & Diagnostics tabs)
+│       │   │   │   ├── usage/                # /usage (Usage & Costs monitoring foundation)
 │       │   │   │   ├── layout.tsx            # WorkspaceShell wrapper
 │       │   │   │   └── loading.tsx           # Route loading state
 │       │   │   ├── api/health/route.ts       # Same-origin proxy -> FastAPI /api/v1/health
-│       │   │   ├── globals.css               # Semantic warm design tokens (Tailwind v4)
+│       │   │   ├── globals.css               # Multi-tone warm design tokens (Tailwind v4)
 │       │   │   ├── layout.tsx                # Root layout + theme init & providers
 │       │   │   └── page.tsx                  # Redirects / -> /chat
 │       │   ├── components/
-│       │   │   ├── branding/                 # Warm geometric BrandMark
+│       │   │   ├── branding/                 # Minimal geometric BrandMark
 │       │   │   ├── chat/                     # WelcomeScreen, MessageList, MarkdownContent, CodeBlock, ModelSelector, ChatComposer
-│       │   │   ├── layout/                   # WorkspaceShell, AppSidebar, ModuleNav, WorkspaceHeader, ThemeToggle
-│       │   │   ├── settings/                 # SettingsView
-│       │   │   ├── status/                   # BackendStatusPill, BackendStatusCard
+│       │   │   ├── layout/                   # WorkspaceShell, AppSidebar, ModuleNav, SidebarHistory, WorkspaceHeader, ThemeToggle
+│       │   │   ├── settings/                 # SettingsView (General & Diagnostics)
+│       │   │   ├── status/                   # BackendStatusCard
+│       │   │   ├── usage/                    # UsageDashboard
 │       │   │   └── ui/                       # Warm accessible primitives (Badge, Button, DialogDrawer)
-│       │   ├── context/                      # ThemeProvider, HealthProvider, WorkspacePreferencesProvider
+│       │   ├── context/                      # ThemeProvider, HealthProvider, WorkspacePreferencesProvider, ChatDraftProvider
 │       │   ├── lib/
 │       │   │   ├── api/health.ts             # Typed health client & 8s timeout / abort handling
-│       │   │   ├── data/                     # Static module taxonomy, preview models, Preview Data threads
+│       │   │   ├── data/                     # Module registry, preview models, preview fixtures, Usage metadata
 │       │   │   └── utils.ts                  # cn(), date formatting & clipboard helpers
-│       │   └── types/                        # chat.ts, health.ts, workspace.ts
+│       │   └── types/                        # chat.ts, health.ts, usage.ts, workspace.ts
 │       ├── AGENTS.md
 │       ├── eslint.config.mjs
 │       ├── next.config.ts
@@ -136,9 +139,9 @@ uv run uvicorn neonova_api.main:app --host 127.0.0.1 --port 8000 --reload
 
 ## Workspace Capabilities & Preview Boundaries (Phase 2.4)
 
-- **Implemented Workspace UI:** `/` redirects to `/chat` (welcome screen, suggested draft prompts, multiline composer); `/chat/[id]` displays read-only **Preview Data** fixtures demonstrating sanitized GFM Markdown and code blocks; `/settings` provides Espresso Dark / Warm Ivory Light theme switching, preview model selection, module roadmap overview, and backend diagnostics.
-- **Same-Origin Health Integration:** `HealthProvider` executes one initial `GET /api/health` check on mount plus manual refresh/retry shared across `BackendStatusPill` and `BackendStatusCard`, explicitly distinguishing backend liveness reachability from Phase 3 AI model inference.
-- **Preview Limitations:** No database persistence (Phase 2.5), authentication (Phase 2.6), live LLM completions (Phase 3), file uploads/RAG (Phase 4), or agent execution (Phase 5) run in Phase 2.4; submitting a prompt preserves the local draft and shows a transparent Phase 3 readiness notice.
+- **Implemented Workspace UI:** `/` redirects to `/chat` (centered welcome screen, `Write`/`Research`/`Code`/`Learn` starter prompt chips with overwrite protection, and centered composer); `/chat/[id]` displays read-only preview fixtures accessible via **Settings → Diagnostics**; `/usage` establishes the **Usage & Costs** monitoring foundation (`—` unavailable metrics and honest empty states); `/settings` separates **General** (Dark/Light theme, default `NOVA Auto` preview preference) from **Diagnostics** (backend connectivity, application version, last check, manual retry, and preview fixtures).
+- **Same-Origin Health Integration:** `HealthProvider` executes one initial `GET /api/health` check on mount plus manual refresh/retry exposed in **Settings → Diagnostics** (`BackendStatusCard`).
+- **Preview Limitations:** No database persistence (Phase 2.5), authentication (Phase 2.6), live LLM completions (Phase 3), file uploads/RAG (Phase 4), or agent execution (Phase 5) run in Phase 2.4; submitting a prompt preserves the local draft and shows a concise preview notice.
 
 ### Terminal 2 — Frontend (`apps/web`)
 
@@ -146,7 +149,6 @@ uv run uvicorn neonova_api.main:app --host 127.0.0.1 --port 8000 --reload
 
 ```bash
 cd /workspaces/Neo-nova/apps/web
-npm install --package-lock-only
 npm ci
 npm run lint
 npm run typecheck
@@ -154,7 +156,7 @@ npm run build
 npm run dev
 ```
 
-*(Note: run `npm install` once inside GitHub Codespaces on Node 22 LTS to synchronize `package-lock.json` for `react-markdown`, `remark-gfm`, and `rehype-sanitize`, then verify `npm ci`, `lint`, `typecheck`, and `build`. For production-mode testing after stopping the dev server: `npm run build && npm run start`.)*
+*(For production-mode testing after stopping the dev server: `npm run build && npm run start`.)*
 
 ### Terminal 3 — Integration Verification
 

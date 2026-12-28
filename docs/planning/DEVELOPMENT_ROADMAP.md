@@ -22,27 +22,27 @@ flowchart LR
   - **2.1 Architecture & Standards (`docs/phase-2-architecture`):** Finalize planning, architecture, schema, API, and security docs.
   - **2.2 Monorepo Foundation (`chore/monorepo-foundation`):** Fix `.gitignore` (`*.json` rule), retire v1 runtime files from `main`, migrate `N.jpg`, scaffold `apps/api` & `apps/web`, add `.env.example` and starter CI (Gitleaks + lint).
   - **2.3 Backend Foundation (`feat/backend-foundation`):** FastAPI app factory, `pydantic-settings`, `structlog`, `X-Request-ID`, error handlers, DB-independent `/api/v1/health`, `/api/v1/ready`, and initial `pytest` suite + CI.
-  - **2.4 Frontend Foundation (`feat/frontend-foundation`):** Next.js App Router workspace shell, Tailwind + shadcn/ui, dark/light theme, sidebar, safe Markdown, typed API client, and frontend CI checks (`eslint`, `tsc`, `npm run build`).
-  - **2.5 Database Integration (`feat/database-foundation`):** Async SQLAlchemy 2 + Alembic, PostgreSQL schema (`users`, `user_preferences`, `refresh_tokens`, `conversations`, `messages`), database readiness check (`SELECT 1`), and CI Postgres service tests.
-  - **2.6 Authentication & Core Integration (`feat/authentication`, `chore/ci-foundation`):** Argon2id + JWT + rotating refresh tokens + CSRF + ownership checks, `(auth)` frontend routes, end-to-end persistence verification, automated cross-user isolation tests, Docker build checks in CI, and updated `README.md`.
+  - **2.4 Frontend Foundation (`feat/frontend-foundation`):** Next.js App Router workspace shell, multi-tone dark/light theme, simplified sidebar (`Workspace -> Chat`, `/usage` Usage & Costs dashboard foundation, `/settings` General & Diagnostics), centered welcome composer, safe Markdown, typed `/api/health` client, and frontend CI checks (`eslint`, `tsc`, `npm run build`).
+  - **2.5 Database Integration (`feat/database-foundation`):** Async SQLAlchemy 2 + Alembic, PostgreSQL schema (`users`, `user_preferences`, `refresh_tokens`, `conversations`, `messages`), **Usage & Costs** event/pricing/budget schema design, database readiness check (`SELECT 1`), and CI Postgres service tests.
+  - **2.6 Authentication & Core Integration (`feat/authentication`, `chore/ci-foundation`):** Argon2id + JWT + rotating refresh tokens + CSRF + ownership checks, `(auth)` frontend routes, user-level usage isolation and administrator-only cost visibility, end-to-end persistence verification, automated cross-user isolation tests, Docker build checks in CI, and updated `README.md`.
 - **Exit Criteria:** FastAPI and Next.js run and communicate; migrations work; cross-user isolation tests pass; CI is green; zero credentials committed.
 
 ### Phase 3: Conversational AI & Multi-LLM Integration (`NOVA Chat`, `NOVA Playground`)
-- **Deliverables:** LiteLLM gateway (Gemini + Groq + fallback), SSE streaming `/api/v1/chat/*`, intelligent/manual model routing, auth & chat endpoint rate limiting, token/latency logging.
+- **Deliverables:** LiteLLM gateway (Gemini + Groq + fallback), SSE streaming `/api/v1/chat/*`, intelligent/manual model routing, auth & chat endpoint rate limiting, LLM token/latency/retry/fallback and cost telemetry feeding `/usage`.
 - **Dependencies:** Phase 2 complete + rotated, API-restricted provider credentials.
 - **Exit Criteria:** Streaming responses render safely in UI; provider failover on `429`/`5xx` passes automated tests.
 
 ### Phase 4: RAG & Knowledge Intelligence (`NOVA Knowledge`)
-- **Deliverables:** S3-compatible document storage, async ingestion/chunking pipeline, `pgvector` embeddings + `tsvector` hybrid retrieval (RRF) + reranking, inline citation UI, retrieval baseline evaluation.
+- **Deliverables:** S3-compatible document storage, async ingestion/chunking pipeline, `pgvector` embeddings + `tsvector` hybrid retrieval (RRF) + reranking, inline citation UI, RAG expenditure tracking (embeddings & reranking), retrieval baseline evaluation.
 - **Dependencies:** Phase 3 complete + `pgvector` enabled.
 - **Exit Criteria:** Users upload documents into isolated KBs and receive citation-grounded answers with no cross-user chunk leakage.
 
-### Phase 5: Agentic AI, Memory & Advanced Integrations (`NOVA Agents`, `Research`, `Memory`, `Connect`, `Analytics`)
-- **Deliverables:** Bounded LangGraph orchestrator, web research tool, Redis caching & distributed rate limits, cross-thread persistent memory, Langfuse/OpenTelemetry tracing, usage/cost analytics, golden-dataset AI evals, optional P2 MCP & multimodal image input.
+### Phase 5: Agentic AI, Memory & Advanced Integrations (`NOVA Agents`, `Research`, `Memory`, `Connect`, `Usage & Costs`)
+- **Deliverables:** Bounded LangGraph orchestrator, web research tool, Redis caching & distributed rate limits, cross-thread persistent memory (surfaced via Settings), Langfuse/OpenTelemetry tracing, agent budgets, threshold enforcement & advanced monitoring in `/usage`, golden-dataset AI evals, optional P2 MCP & multimodal image input.
 - **Dependencies:** Phase 4 complete + Redis provisioned.
 - **Exit Criteria:** Agent tool routing stays within step/cost bounds; evaluation metrics meet baseline thresholds.
 
 ### Phase 6: Testing, Optimization & Production Deployment
-- **Deliverables:** Playwright E2E suite, security/load testing, production GHCR images, cloud provisioning, custom domain + HTTPS, release `v2.0.0`.
+- **Deliverables:** Playwright E2E suite, security/load testing, estimated vs. provider-billed reconciliation and production cost optimization, production GHCR images, cloud provisioning, custom domain + HTTPS, release `v2.0.0`.
 - **Dependencies:** Phase 5 complete.
 - **Exit Criteria:** All P0/P1 regression, security, and staging soak checks pass on production-like infrastructure.

@@ -2,36 +2,36 @@ import type { PreviewConversation, SuggestedPrompt } from "@/types/chat";
 
 export const SUGGESTED_PROMPTS: readonly SuggestedPrompt[] = [
   {
-    id: "architecture-review",
-    title: "Modular Monolith Design",
-    category: "Architecture",
+    id: "write",
+    title: "Write",
+    category: "Write",
     prompt:
-      "Explain how NEO NOVA 2.0 separates Next.js same-origin proxies from the FastAPI modular monolith and future Phase 3 SSE streams.",
-    futurePhaseNote: "Populates composer draft · Live AI runs in Phase 3",
+      "Help me draft a clear, concise project update summarizing key milestones, blockers, and next steps.",
+    futurePhaseNote: "Writing & creativity",
   },
   {
-    id: "rag-hybrid-retrieval",
-    title: "Hybrid RAG & Citations",
-    category: "Knowledge",
+    id: "research",
+    title: "Research",
+    category: "Research",
     prompt:
-      "Outline how pgvector semantic search combines with PostgreSQL tsvector full-text ranking using Reciprocal Rank Fusion.",
-    futurePhaseNote: "Populates composer draft · NOVA Knowledge in Phase 4",
+      "Compare the strengths and trade-offs of hybrid semantic-plus-keyword search for technical knowledge bases.",
+    futurePhaseNote: "Research & analysis",
   },
   {
-    id: "security-sanitization",
-    title: "Markdown & Cookie Security",
-    category: "Security",
+    id: "code",
+    title: "Code",
+    category: "Code",
     prompt:
-      "Summarize the XSS mitigations in react-markdown with rehype-sanitize and how HttpOnly cookies pair with X-CSRF-Token checks.",
-    futurePhaseNote: "Populates composer draft · Security Preview",
+      "Review this TypeScript function for edge cases, error handling, and cleaner readability.",
+    futurePhaseNote: "Coding & debugging",
   },
   {
-    id: "agentic-bounds",
-    title: "Bounded Agent Workflows",
-    category: "Agents",
+    id: "learn",
+    title: "Learn",
+    category: "Learn",
     prompt:
-      "Draft step-limit and tool-allowlist guardrails for a LangGraph research assistant executing web queries.",
-    futurePhaseNote: "Populates composer draft · NOVA Agents in Phase 5",
+      "Explain how Server-Sent Events (SSE) stream responses step by step using a practical example.",
+    futurePhaseNote: "Learning & explanations",
   },
 ] as const;
 
@@ -61,7 +61,7 @@ export const PREVIEW_CONVERSATIONS: readonly PreviewConversation[] = [
         content: [
           "### Same-Origin Health Proxy Flow",
           "",
-          "> **Preview Data Notice:** This thread is a static Phase 2.4 formatting preview, not output from a live LLM.",
+          "> **Preview Fixture:** Static read-only example demonstrating structured Markdown formatting.",
           "",
           "The browser never connects directly to FastAPI port `8000` for foundation diagnostics. Instead, requests cross a strict server boundary:",
           "",
@@ -88,8 +88,8 @@ export const PREVIEW_CONVERSATIONS: readonly PreviewConversation[] = [
   },
   {
     id: "hybrid-rag-roadmap",
-    title: "Phase 4 Hybrid RAG Blueprint",
-    summary: "Static preview of PostgreSQL pgvector + tsvector architecture notes.",
+    title: "Hybrid RAG Architecture Notes",
+    summary: "Static preview of PostgreSQL pgvector + tsvector retrieval concepts.",
     group: "Architecture & Security",
     updatedAt: "2026-12-25T16:40:00Z",
     isPreview: true,
@@ -98,7 +98,7 @@ export const PREVIEW_CONVERSATIONS: readonly PreviewConversation[] = [
         id: "rag-m1",
         role: "user",
         content:
-          "Show an example SQL schema pattern for per-user isolated hybrid retrieval planned for Phase 4.",
+          "Show an example SQL schema pattern for per-user isolated hybrid retrieval.",
         createdAt: "2026-12-25T16:39:00Z",
         isPreview: true,
       },
@@ -109,9 +109,9 @@ export const PREVIEW_CONVERSATIONS: readonly PreviewConversation[] = [
         createdAt: "2026-12-25T16:40:00Z",
         isPreview: true,
         content: [
-          "### User-Isolated Retrieval Design (Phase 4 Plan)",
+          "### User-Isolated Retrieval Design",
           "",
-          "When **NOVA Knowledge** is implemented in Phase 4, every document chunk will remain scoped to `user_id` before scoring:",
+          "Every indexed document chunk remains scoped to `user_id` before scoring:",
           "",
           "- **Vector lane:** `pgvector` cosine similarity on normalized embeddings",
           "- **Lexical lane:** PostgreSQL `tsvector` + `plainto_tsquery` GIN index",
@@ -125,7 +125,7 @@ export const PREVIEW_CONVERSATIONS: readonly PreviewConversation[] = [
           "LIMIT 20;",
           "```",
           "",
-          "Reference specification: [NEO NOVA Architecture Docs](https://github.com/adityasahani001/Neo-nova).",
+          "Reference specification: [NEO NOVA Repository](https://github.com/adityasahani001/Neo-nova).",
         ].join("\n"),
       },
     ],
@@ -158,7 +158,7 @@ export const PREVIEW_CONVERSATIONS: readonly PreviewConversation[] = [
           "- [x] `rehype-sanitize` removes raw HTML tags and event handlers",
           "- [x] Markdown `<img>` nodes are blocked to prevent silent external network pings",
           "- [x] Only `http:`, `https:`, and `mailto:` links are permitted",
-          "- [ ] Live SSE token streaming (scheduled for Phase 3)",
+          "- [ ] Live streaming responses (pending model provider integration)",
           "",
           "Example untagged plain-text block (must stay inert and scroll horizontally when wide):",
           "",

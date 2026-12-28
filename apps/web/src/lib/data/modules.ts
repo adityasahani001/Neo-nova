@@ -1,11 +1,16 @@
 import type { NovaModuleItem } from "@/types/workspace";
 
+/*
+ * Internal module registry for progressive workspace activation.
+ * Only active modules appear in primary workspace navigation.
+ * NOVA Memory is slated for future Settings; NOVA Analytics consolidates into /usage (Usage & Costs).
+ */
 export const NOVA_MODULES: readonly NovaModuleItem[] = [
   {
     id: "chat",
-    name: "NOVA Chat",
+    name: "Chat",
     shortLabel: "Chat",
-    summary: "Conversational workspace foundation (live multi-LLM streaming arrives in Phase 3).",
+    summary: "Conversational AI workspace.",
     status: "active",
     phase: "Phase 2.4",
     href: "/chat",
@@ -35,14 +40,6 @@ export const NOVA_MODULES: readonly NovaModuleItem[] = [
     phase: "Phase 5",
   },
   {
-    id: "memory",
-    name: "NOVA Memory",
-    shortLabel: "Memory",
-    summary: "Persistent cross-thread user context and summarization.",
-    status: "planned",
-    phase: "Phase 5",
-  },
-  {
     id: "connect",
     name: "NOVA Connect",
     shortLabel: "Connect",
@@ -57,13 +54,5 @@ export const NOVA_MODULES: readonly NovaModuleItem[] = [
     summary: "Model routing controls and prompt experimentation.",
     status: "planned",
     phase: "Phase 3",
-  },
-  {
-    id: "analytics",
-    name: "NOVA Analytics",
-    shortLabel: "Analytics",
-    summary: "Token, latency, cost telemetry, and AI evaluation tracking.",
-    status: "planned",
-    phase: "Phase 5",
   },
 ] as const;
