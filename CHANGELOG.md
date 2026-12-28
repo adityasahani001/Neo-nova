@@ -5,7 +5,17 @@ All notable changes to **NEO NOVA** are documented in this file following [Keep 
 ## [Unreleased] — NEO NOVA 2.0 (`main`)
 
 ### Added
-- Phase 2.3 core backend foundation on `feat/backend-foundation` *(Codespaces runtime validation completed; PR and CI pending)*:
+- Phase 2.4 UI/UX refinement and **Usage & Costs** dashboard foundation on `feat/frontend-foundation` *(prior foundation validated in Codespaces at `75b3e99` / `6e32f18`; post-refinement Codespaces & PR CI re-validation pending)*:
+  - Dedicated `/usage` route (`UsageDashboard`, `types/usage.ts`, `lib/data/usage-foundation.ts`) with four primary KPI cards (`Total API Cost`, `Total Requests`, `Total Tokens`, `Average Cost per Request`) using `—` unavailable indicators, honest empty-state notice, Cost Breakdown metadata, and Budget & Limits overview without fabricated metrics or charting packages.
+  - Multi-tone warm dark/light palette in `globals.css`: Deep Charcoal workspace (`#191817`), Warm Espresso sidebar (`#26211F`), Soft Cocoa elevated surfaces (`#332B28`), Pastel Pink (`#F2B8C6`), Muted Gold (`#E8C77B`), Sage (`#A3B899`), Terracotta (`#D68C78`), Warm Ivory (`#FAF7F2`), and Light mode ivory/beige/charcoal contrast tokens.
+  - Streamlined consumer chat workspace: centered `WelcomeScreen` with `"What can I help you with?"`, centered `"Ask NEO NOVA anything..."` composer, `Write`/`Research`/`Code`/`Learn` starter prompt chips with overwrite protection, non-destructive `New Chat` draft confirmation (`ChatDraftProvider`), simplified `NOVA Auto` `ModelSelector`, honest empty `Chat History` with disabled `"Search chats"` until persistence arrives, and hidden unimplemented sidebar modules.
+  - Reorganized `/settings` into two accessible tabs (**General** and **Diagnostics**), relocating `BackendStatusCard` and technical `Preview Fixtures` links cleanly out of primary chat chrome and retiring `BackendStatusPill`.
+  - Foundation validated prior to UI/UX refinement (`6e32f18`): `npm ci`, ESLint, TypeScript, Next.js production build, Ruff, all 29 backend tests, and live API connectivity in GitHub Codespaces.
+
+## [0.3.0-phase2.3] — PR #3 (`093b09e`)
+
+### Added
+- Phase 2.3 core backend foundation merged into `main` via PR #3 (`093b09e`):
   - Modular `neonova_api` layout (`core/`, `api/v1/`, `schemas/`), `create_app()` factory, and FastAPI `lifespan` state management.
   - Centralized `pydantic-settings` configuration with deterministic `.env` paths, `CORS_ORIGINS` parsing, wildcard-with-credentials rejection, and production docs/OpenAPI hiding.
   - Pure ASGI `RequestContextMiddleware` (`X-Request-ID` validation/propagation, duration tracking, ASGI `StreamingResponse` body pass-through without buffering, security headers, contextvar cleanup; incremental network streaming verification deferred until SSE integration).
