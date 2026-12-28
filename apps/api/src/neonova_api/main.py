@@ -14,6 +14,7 @@ from neonova_api.core.config import Settings, get_settings
 from neonova_api.core.exceptions import register_exception_handlers
 from neonova_api.core.logging import configure_logging, get_logger
 from neonova_api.core.middleware import REQUEST_ID_HEADER, RequestContextMiddleware
+from neonova_api.db.session import create_db_engine, create_session_factory
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -26,17 +27,32 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         configure_logging(active_settings.log_level, active_settings.app_env)
         application.state.settings = active_settings
+
+        engine = None
+        if active_settings.database_url is not None:
+            engine = create_db_engine(active_settings)
+            application.state.db_engine = engine
+            application.state.db_session_factory = create_session_factory(engine)
+        else:
+            application.state.db_engine = None
+            application.state.db_session_factory = None
+
         application.state.is_ready = True
         logger.info(
             "application_startup",
             app_env=active_settings.app_env,
             version=__version__,
             docs_enabled=active_settings.show_docs,
+            database_configured=engine is not None,
         )
         try:
             yield
         finally:
             application.state.is_ready = False
+            if engine is not None:
+                await engine.dispose()
+            application.state.db_engine = None
+            application.state.db_session_factory = None
             logger.info("application_shutdown", app_env=active_settings.app_env)
 
     application = FastAPI(
@@ -49,6 +65,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     application.state.settings = active_settings
     application.state.is_ready = False
+    application.state.db_engine = None
+    application.state.db_session_factory = None
 
     register_exception_handlers(application)
 

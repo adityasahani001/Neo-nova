@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+ReadinessCheckStatus = Literal["ok", "not_ready", "not_configured"]
+
 
 class HealthResponse(BaseModel):
     """Liveness response schema preserved for frontend proxy compatibility."""
@@ -16,9 +18,9 @@ class HealthResponse(BaseModel):
 
 
 class ReadinessResponse(BaseModel):
-    """Readiness response schema reporting genuine application checks."""
+    """Readiness response schema reporting genuine configuration, lifecycle, and DB checks."""
 
     status: Literal["ready", "not_ready"]
     service: str
     version: str
-    checks: dict[str, Literal["ok", "not_ready"]]
+    checks: dict[str, ReadinessCheckStatus]

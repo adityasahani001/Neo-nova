@@ -20,12 +20,24 @@ _ENV_VARS_TO_ISOLATE = (
     "CORS_ORIGINS",
     "CORS_ALLOW_CREDENTIALS",
     "DOCS_ENABLED",
+    "DATABASE_URL",
+    "MIGRATION_DATABASE_URL",
+    "DB_REQUIRED",
+    "DB_USE_POOLER",
+    "DB_SSL_MODE",
+    "DB_POOL_SIZE",
+    "DB_MAX_OVERFLOW",
+    "DB_POOL_TIMEOUT_SECONDS",
+    "DB_POOL_RECYCLE_SECONDS",
+    "DB_CONNECT_TIMEOUT_SECONDS",
+    "DB_STATEMENT_TIMEOUT_MS",
+    "DB_READY_TIMEOUT_SECONDS",
 )
 
 
 @pytest.fixture(autouse=True)
 def isolate_test_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """Isolate tests from host OS env overrides and cached Settings."""
+    """Isolate unit tests from host OS env overrides without erasing TEST_DATABASE_URL."""
     for env_var in _ENV_VARS_TO_ISOLATE:
         monkeypatch.delenv(env_var, raising=False)
     get_settings.cache_clear()

@@ -21,9 +21,9 @@ State-changing cookie-authenticated routes (`POST`, `PATCH`, `DELETE`) require C
 | Method | Path | Purpose | Auth | Response | Codes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/health` | **Liveness** — operates with **no external dependencies** | None | `{ "status": "ok", "service": "neonova-api", "version": "2.0.0-dev" }` | `200` |
-| `GET` | `/api/v1/ready` | **Readiness** — verifies active app configuration & lifecycle (Phase 2.5 adds DB `SELECT 1`) | None | `{ "status": "ready", "service": "neonova-api", "version": "2.0.0-dev", "checks": { "configuration": "ok", "lifecycle": "ok" } }` or `503` `not_ready` | `200`, `503` |
+| `GET` | `/api/v1/ready` | **Readiness** — verifies configuration, lifecycle, and bounded DB `SELECT 1` connectivity (does not verify Alembic migration completeness) | None | `{ "status": "ready", "service": "neonova-api", "version": "2.0.0-dev", "checks": { "configuration": "ok", "lifecycle": "ok", "database": "ok" \| "not_configured" } }` (`dev`/`test` allow `not_configured` unless `DB_REQUIRED=true`; `staging`/`production` require `"ok"`) or `503` `not_ready` | `200`, `503` |
 
-## 2. Authentication & Session Lifecycle
+## 2. Authentication & Session Lifecycle (Planned — Phase 2.6)
 
 | Method | Path | Purpose | Auth | Request Schema | Response Schema | Codes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -35,7 +35,7 @@ State-changing cookie-authenticated routes (`POST`, `PATCH`, `DELETE`) require C
 | `POST` | `/api/v1/auth/forgot-password` | Request password reset token (always returns generic `202`) | None (Rate-limited) | `{ email }` | `{ "status": "accepted" }` | `202`, `422`, `429` |
 | `POST` | `/api/v1/auth/reset-password` | Reset password & revoke all active refresh tokens | None (Rate-limited) | `{ token, new_password }` | `{ "status": "password_reset" }` | `200`, `400`, `422`, `429` |
 
-## 3. Users & Preferences
+## 3. Users & Preferences (Planned — Phase 2.6)
 
 | Method | Path | Purpose | Auth & Ownership | Request Schema | Response Schema | Codes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -43,7 +43,7 @@ State-changing cookie-authenticated routes (`POST`, `PATCH`, `DELETE`) require C
 | `GET` | `/api/v1/users/me/preferences` | Current user settings | Required (Self) | — | `{ theme, default_model, ui_settings, updated_at }` | `200`, `401` |
 | `PATCH` | `/api/v1/users/me/preferences` | Update theme/settings | Required (Self) + CSRF | `{ theme?, default_model?, ui_settings? }` | `UserPreferenceRead` | `200`, `401`, `422` |
 
-## 4. Conversations & Messages (Phase 2 Persistence)
+## 4. Conversations & Messages (Planned — Phase 2.6 Routes over Phase 2.5 Schema)
 
 Every resource endpoint enforces `user_id == current_user.id` and returns `404` when a record does not exist or belongs to another user.
 

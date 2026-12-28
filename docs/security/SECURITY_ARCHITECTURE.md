@@ -1,8 +1,8 @@
 # Security Architecture — NEO NOVA 2.0
 
-## 1. Authentication & Session Lifecycle
+## 1. Authentication & Session Lifecycle (Planned — Phase 2.6)
 
-NEO NOVA 2.0 uses **self-managed FastAPI authentication** backed by PostgreSQL:
+NEO NOVA 2.0 will use **self-managed FastAPI authentication** backed by PostgreSQL (`refresh_tokens` and `auth_action_tokens` tables added in Phase 2.6):
 
 - **Password Hashing:** Argon2id (`pwdlib[argon2]`), minimum password policy enforced at Pydantic schema layer.
 - **Access Tokens:** Short-lived stateless JWT (`15 minutes`, `HS256` or `EdDSA`) stored in an `HttpOnly`, `SameSite=Lax`, `Secure` (staging/prod) cookie.
@@ -44,7 +44,8 @@ Revoking a refresh token (`logout`, `reset-password`, or reuse detection) **does
 
 | Domain | Phase 2 Baseline Control | Verification Requirement |
 | :--- | :--- | :--- |
-| **Resource Ownership & Isolation** | All queries filter by `current_user.id`; `messages` enforces composite FK `(conversation_id, user_id) -> conversations(id, user_id)`. | Automated cross-user `pytest` suite asserts `404` on unauthorized reads/writes/deletes. |
+| **Resource Ownership & Isolation** | `messages` and `usage_events` enforce composite FK `(conversation_id, user_id) -> conversations(id, user_id)` in Phase 2.5; Phase 2.6 endpoints filter all queries by `current_user.id` and return `404` on unauthorized reads/writes/deletes. | Postgres constraint integration tests (Phase 2.5) + cross-user API suite (Phase 2.6). |
+| **Database Transport & Credentials (Phase 2.5)** | Separate runtime (`DATABASE_URL`) and direct migration (`MIGRATION_DATABASE_URL`) roles; `staging`/`production` enforce `sslmode=verify-full` and disallow insecure query overrides; SQLAlchemy `hide_parameters=True`; targeted log scrubbing of DB URLs and embedded PostgreSQL credentials. | Unit tests on TLS/URL validators, synthetic DSN redaction tests, and Alembic isolation checks. |
 | **Auth Rate Limiting** | Endpoint throttling on `/login`, `/register`, `/refresh`, `/forgot-password`, `/reset-password` (in-memory/middleware in Phase 2, Redis-backed in Phase 3/5). | Automated test confirms `429` after threshold. |
 | **Input & SQLi** | Strict Pydantic v2 schemas, max string bounds, parameterized SQLAlchemy 2 queries only. | Automated validation (`422`) and static lint checks. |
 | **XSS Prevention** | React escaping + `react-markdown` with `rehype-sanitize` blocking raw HTML and `javascript:` URLs. | Component/unit test on malicious Markdown payloads. |

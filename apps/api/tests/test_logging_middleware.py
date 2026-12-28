@@ -153,3 +153,29 @@ def test_uvicorn_exception_logging_is_sanitized(
     assert "details suppressed" in caplog.text
     assert "SYNTHETIC_EXCEPTION_SECRET" not in caplog.text
     assert "Traceback" not in caplog.text
+
+
+def test_database_url_redaction_preserves_harmless_urls() -> None:
+    """Verify DB URLs and embedded DSN passwords scrub without hiding harmless URL fields."""
+    sample_event = {
+        "event": "db_config_debug",
+        "database_url": "postgresql+psycopg://app:SYNTHETIC_APP_PW@host:5432/db",
+        "migration_database_url": "postgresql+psycopg://mig:SYNTHETIC_MIG_PW@host:5432/db",
+        "test_database_url": "postgresql+psycopg://tst:SYNTHETIC_TST_PW@localhost:5432/db_test",
+        "embedded_msg": "Failed connecting to postgres://u1:p%40ss%2Fword@db.example:5432/neonova",
+        "request_url": "https://api.example/api/v1/health",
+        "docs_url": "/docs",
+    }
+
+    redacted = redact_sensitive_processor(None, "info", sample_event)
+    serialized = json.dumps(redacted)
+
+    for secret in ("SYNTHETIC_APP_PW", "SYNTHETIC_MIG_PW", "SYNTHETIC_TST_PW", "p%40ss%2Fword"):
+        assert secret not in serialized
+
+    assert redacted["database_url"] == "[REDACTED]"
+    assert redacted["migration_database_url"] == "[REDACTED]"
+    assert redacted["test_database_url"] == "[REDACTED]"
+    assert redacted["embedded_msg"] == "Failed connecting to postgres://[REDACTED]@db.example:5432/neonova"
+    assert redacted["request_url"] == "https://api.example/api/v1/health"
+    assert redacted["docs_url"] == "/docs"

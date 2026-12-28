@@ -6,22 +6,21 @@ NEO NOVA 2.0 is the structured rebuild of NEO NOVA into a production-oriented **
 
 ## Current Development Status
 
-**Active Stage:** Phase 2.4 — Frontend Application Development (`feat/frontend-foundation`)
+**Active Stage:** Phase 2.5 — PostgreSQL Database Foundation (`feat/database-foundation`)
 
 | Area | Status | Notes |
 | :--- | :--- | :--- |
-| **Phase 2.3 Baseline (`main` @ `093b09e`)** | Merged & Validated | Phase 2.3 modular FastAPI backend merged via PR #3 at `093b09e` with 29 automated backend tests passing. |
-| **Frontend (`apps/web` — Phase 2.4)** | UI/UX Refinement Implemented (Pending Codespaces Validation) | Prior Phase 2.4 foundation (`75b3e99` / `6e32f18`) passed `npm ci`, ESLint, TypeScript, production build, and live API connectivity in Codespaces. Current refinement delivers a streamlined consumer chat layout (`/` -> `/chat`, `/chat/[id]`, `/usage`, `/settings`), multi-tone warm dark/light palette, centered welcome composer, draft-loss safeguards, two-tab Settings (**General** & **Diagnostics** with Preview Fixtures), and the `/usage` Usage & Costs dashboard foundation. **Pending Codespaces re-validation and PR CI.** |
-| **Backend (`apps/api`)** | Active (Phase 2.3) | Modular FastAPI application (`core/`, `api/v1/`, `schemas/`), `create_app()`, `/api/v1/health`, `/api/v1/ready`, pure ASGI middleware, `structlog` logging, and 29 async tests preserved unchanged. |
+| **Phase 2.4 Baseline (`main` @ `2eb0734`)** | Merged & CI-Validated | Phase 2.4 frontend workspace refinement merged via PR #4 at `2eb0734`; automated checks (`secret-scan`, `detect`, `backend`, `frontend`: `npm ci`, `eslint`, `tsc`, `npm run build`) passed in CI. *(Full post-refinement manual browser checks remain unconfirmed until full runtime soak.)* |
+| **Backend (`apps/api` — Phase 2.5)** | Source Implemented (Pending Codespaces & CI Validation) | Added `sqlalchemy[asyncio]`, `psycopg[binary]`, and `alembic` config, async engine/session lifecycle (`db/`), monetary decimal guards, 7 ORM models (`users`, `user_preferences`, `conversations`, `messages`, `model_pricing`, `usage_events`, `budgets`), credential-free async Alembic migrations, DB-aware `/api/v1/ready`, DSN redaction, unit tests, and PostgreSQL 16 integration tests. **Pending Codespaces `uv.lock` sync, local/CI `postgres:16` verification, and PR CI.** |
 | **Historical V1 Key Remediation** | Owner-Confirmed (24 Dec 2026) | Repository owner confirmed API key revocation, Programmable Search `CX` review, and GCP billing review on 24 December 2026; full audit record preserved in [`docs/security/SECURITY_REMEDIATION.md`](docs/security/SECURITY_REMEDIATION.md). |
-| **Future Platform Features** | Not Implemented | Database integration (Phase 2.5), authentication and core integration (Phase 2.6), Conversational AI & Multi-LLM integration (Phase 3), RAG (Phase 4), LangGraph agents / Redis / MCP (Phase 5), and cloud production deployment (Phase 6) remain planned. |
+| **Future Platform Features** | Not Implemented | Authentication & session tokens (Phase 2.6), user-scoped CRUD endpoints (Phase 2.6), Conversational AI & Multi-LLM integration (Phase 3), RAG (Phase 4), LangGraph agents / Redis / MCP (Phase 5), and cloud production deployment (Phase 6) remain planned. |
 
 ## Product Vision & Six-Phase Roadmap
 
 Planned workspace modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge**, **NOVA Research**, **NOVA Agents**, **NOVA Memory**, **NOVA Connect**, and **NOVA Analytics**.
 
 1. **Phase 1:** Project Planning, Research & Security Audit *(Completed; historical credential remediation confirmed by owner on 24 December 2026)*
-2. **Phase 2:** System Architecture & Core Application Foundation *(Active — 2.1 Docs & 2.2 Foundation merged via PR #2 `9dbb08c`; 2.3 Core Backend merged via PR #3 `093b09e`; 2.4 Frontend Application source implemented pending Codespaces/CI validation)*
+2. **Phase 2:** System Architecture & Core Application Foundation *(Active — 2.1 Docs & 2.2 Foundation merged via PR #2 `9dbb08c`; 2.3 Core Backend merged via PR #3 `093b09e`; 2.4 Frontend Application merged via PR #4 `2eb0734`; 2.5 PostgreSQL Database source implemented pending Codespaces/CI validation)*
 3. **Phase 3:** Conversational AI & Multi-LLM Integration *(Planned)*
 4. **Phase 4:** RAG & Knowledge Intelligence *(Planned)*
 5. **Phase 5:** Agentic AI, Memory & Advanced Integrations *(Planned)*
@@ -30,9 +29,9 @@ Planned workspace modules: **NOVA Chat**, **NOVA Playground**, **NOVA Knowledge*
 ## Technology Stack
 
 - **Cloud Development & Testing Environment:** GitHub Codespaces (`Ubuntu 24.04`, Python `3.12`, Node.js `22` LTS, `uv`, `npm`) — *used strictly for development and testing, not permanent production deployment*
-- **Backend (`apps/api`):** Python `3.12`, FastAPI, Uvicorn, Pydantic Settings, `structlog`, `uv`, Ruff, Pytest, `pytest-asyncio`, HTTPX
+- **Backend (`apps/api`):** Python `3.12`, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x (async), `psycopg` v3, Alembic, `structlog`, `uv`, Ruff, Pytest, `pytest-asyncio`, HTTPX
 - **Frontend (`apps/web`):** Next.js `16.5.3` (App Router), React `19.3.1`, TypeScript `5.9.3` (`strict`), Tailwind CSS `4.3.5` (`@tailwindcss/postcss`), ESLint `9.39.5` (`eslint-config-next 16.5.3`), Lucide React `1.96.0`, `react-markdown` `10.1.0`, `remark-gfm` `4.0.1`, `rehype-sanitize` `6.0.0`, `clsx`, `tailwind-merge`
-- **Data & AI (Planned Phases 2.5–5):** PostgreSQL, `pgvector`, SQLAlchemy 2.x (async), Alembic, LiteLLM, LangGraph, Redis, S3-compatible storage, MCP, OpenTelemetry / Langfuse
+- **Data & AI (Implemented / Planned):** PostgreSQL `16` (Phase 2.5 core & usage ledger schemas); `pgvector`, LiteLLM, LangGraph, Redis, S3-compatible storage, MCP, OpenTelemetry / Langfuse (Phases 3–5)
 
 ## Visual Identity & Design System
 
@@ -49,13 +48,17 @@ Neo-nova/
 ├── .devcontainer/devcontainer.json # Ubuntu 24.04 + Python 3.12 + Node 22 LTS + uv + npm
 ├── .github/workflows/ci.yml        # Gitleaks secret scan + backend & frontend CI
 ├── apps/
-│   ├── api/                        # FastAPI core backend
+│   ├── api/                        # FastAPI core backend & PostgreSQL foundation
+│   │   ├── alembic/                # Async Alembic migrations (0001 initial schema)
+│   │   ├── alembic.ini             # Credential-free Alembic configuration
 │   │   ├── src/neonova_api/
-│   │   │   ├── api/v1/             # Versioned router & /health, /ready endpoints
-│   │   │   ├── core/               # Config, structlog logging, exceptions, ASGI middleware
-│   │   │   ├── schemas/            # Typed health & standardized error schemas
-│   │   │   └── main.py             # create_app() factory & lifespan
-│   │   ├── tests/                  # Async pytest suite (ASGITransport)
+│   │   │   ├── api/v1/             # Versioned router & /health, /ready (bounded DB probe)
+│   │   │   ├── core/               # Config, structlog + DSN redaction, exceptions, ASGI middleware
+│   │   │   ├── db/                 # Async engine, session DI, base/mixins, monetary & pricing helpers
+│   │   │   ├── models/             # User, UserPreference, Conversation, Message, ModelPricing, UsageEvent, Budget
+│   │   │   ├── schemas/            # Typed health/readiness & standardized error schemas
+│   │   │   └── main.py             # create_app() factory & lifespan DB disposal
+│   │   ├── tests/                  # DB-free unit suite + isolated Postgres integration suite
 │   │   ├── pyproject.toml
 │   │   └── uv.lock
 │   └── web/                        # Next.js App Router frontend
@@ -136,6 +139,8 @@ uv run ruff check .
 uv run pytest -v
 uv run uvicorn neonova_api.main:app --host 127.0.0.1 --port 8000 --reload
 ```
+
+*(Note: unit tests run DB-free without `DATABASE_URL`; integration tests require `DB_INTEGRATION_TESTS=true`, `TEST_DATABASE_URL` targeting a disposable `*_test` database, and run automatically against an ephemeral `postgres:16` service container in GitHub Actions CI. Migrations are executed explicitly via `uv run alembic upgrade head` with `MIGRATION_DATABASE_URL`, never automatically at app startup.)*
 
 ## Workspace Capabilities & Preview Boundaries (Phase 2.4)
 

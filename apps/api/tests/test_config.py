@@ -101,3 +101,55 @@ def test_invalid_configuration_rejected() -> None:
     no_creds = Settings(_env_file=None, cors_origins=["*"], cors_allow_credentials=False)
     assert no_creds.cors_origins == ["*"]
     assert os.environ.get("NEO_NOVA_NONEXISTENT") is None
+
+
+def test_postgres_url_normalization_preserves_encoded_credentials() -> None:
+    """Verify postgres:// and postgresql:// normalize without altering encoded secrets."""
+    raw = "postgres://app_user:p%40ss%2Fword%251@db.example:5432/neonova_dev?sslmode=require"
+    settings = Settings(_env_file=None, database_url=raw)
+
+    assert settings.database_url == (
+        "postgresql+psycopg://app_user:p%40ss%2Fword%251@db.example:5432/neonova_dev"
+        "?sslmode=require"
+    )
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url="sqlite+aiosqlite:///./local.db")
+
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None, database_url="postgresql+psycopg://user:pass@localhost")
+
+
+def test_protected_environments_require_verified_tls_and_direct_migrations() -> None:
+    """Verify staging/production reject weak sslmode and require explicit migration URL."""
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            app_env="production",
+            database_url="postgresql+psycopg://u:p@db.example:5432/neonova?sslmode=disable",
+        )
+
+    with pytest.raises(ValidationError):
+        Settings(
+            _env_file=None,
+            app_env="staging",
+            database_url="postgresql+psycopg://u:p@db.example:5432/neonova?sslmode=require",
+            db_ssl_mode="verify-full",
+        )
+
+    prod = Settings(
+        _env_file=None,
+        app_env="production",
+        database_url="postgresql+psycopg://u:p@ep-1-pooler.db.example:5432/neonova",
+    )
+    assert prod.effective_ssl_mode == "verify-full"
+    assert prod.is_pooled_connection is True
+    assert prod.requires_database is True
+
+    # Pooled app URL without MIGRATION_DATABASE_URL must fail migration resolution.
+    with pytest.raises(ValueError, match="MIGRATION_DATABASE_URL"):
+        prod.resolve_migration_url()
+
+    # Even if DB_REQUIRED=false, protected environments always require database readiness.
+    prod_flag_override = Settings(_env_file=None, app_env="production", db_required=False)
+    assert prod_flag_override.requires_database is True
