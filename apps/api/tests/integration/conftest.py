@@ -3,18 +3,19 @@
 from __future__ import annotations
 
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from pathlib import Path
 from urllib.parse import urlsplit
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+from sqlalchemy import pool, text
+from sqlalchemy.engine import Connection
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engine
 
 from neonova_api.core.config import Settings, normalize_postgres_url
-from neonova_api.db.session import create_db_engine, create_session_factory
+from neonova_api.db.session import build_connect_args, create_db_engine, create_session_factory
 
 _AUTHORIZED_TEST_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "postgres", "db"})
 _API_ROOT = Path(__file__).resolve().parents[2]
@@ -79,14 +80,43 @@ def build_test_alembic_config(integration_settings: Settings) -> Config:
     """Construct Alembic Config bound directly to isolated integration settings."""
     cfg = Config(str(ALEMBIC_INI_PATH))
     cfg.attributes["settings"] = integration_settings
+    cfg.attributes["skip_logging_config"] = True
     return cfg
+
+
+async def run_alembic_command(
+    integration_settings: Settings,
+    action: Callable[[Config], None],
+) -> None:
+    """Run an Alembic command from async test context via injected connection."""
+    cfg = build_test_alembic_config(integration_settings)
+    migration_url = integration_settings.resolve_migration_url()
+    connectable = create_async_engine(
+        migration_url,
+        poolclass=pool.NullPool,
+        echo=False,
+        hide_parameters=True,
+        connect_args=build_connect_args(integration_settings, pooled=False),
+    )
+    try:
+        async with connectable.begin() as conn:
+
+            def _execute(sync_conn: Connection) -> None:
+                cfg.attributes["connection"] = sync_conn
+                action(cfg)
+
+            await conn.run_sync(_execute)
+    finally:
+        await connectable.dispose()
 
 
 @pytest.fixture
 async def pg_engine(integration_settings: Settings) -> AsyncIterator[AsyncEngine]:
     """Ensure Alembic schema is migrated at head and yield a clean AsyncEngine."""
-    alembic_cfg = build_test_alembic_config(integration_settings)
-    command.upgrade(alembic_cfg, "head")
+    await run_alembic_command(
+        integration_settings,
+        lambda cfg: command.upgrade(cfg, "head"),
+    )
 
     engine = create_db_engine(integration_settings)
     try:
