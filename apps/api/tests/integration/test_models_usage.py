@@ -175,12 +175,29 @@ async def test_usage_idempotency_nullable_metrics_and_cross_user_fk(
     assert user_target is not None
     await db_session.delete(user_target)
     await db_session.commit()
+
+    # expire_on_commit=False leaves event_unknown_cost cached in the identity map;
+    # use populate_existing + refresh and a direct column query to verify PG ON DELETE SET NULL.
     persisted = await db_session.scalar(
-        select(UsageEvent).where(UsageEvent.idempotency_key == "idem-op-1-attempt-1")
+        select(UsageEvent)
+        .where(UsageEvent.idempotency_key == "idem-op-1-attempt-1")
+        .execution_options(populate_existing=True)
     )
     assert persisted is not None
+    await db_session.refresh(persisted)
     assert persisted.user_id is None
     assert persisted.conversation_id is None
+
+    direct_row = (
+        await db_session.execute(
+            select(UsageEvent.id, UsageEvent.user_id, UsageEvent.conversation_id).where(
+                UsageEvent.idempotency_key == "idem-op-1-attempt-1"
+            )
+        )
+    ).one_or_none()
+    assert direct_row is not None
+    assert direct_row.user_id is None
+    assert direct_row.conversation_id is None
 
 
 def _assert_monetary_sql_rejection(
