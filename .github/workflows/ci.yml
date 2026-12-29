@@ -96,21 +96,22 @@ jobs:
         uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
+          working-directory: "apps/api"
           enable-cache: true
-          cache-dependency-glob: "apps/api/uv.lock"
+          cache-dependency-glob: "uv.lock"
 
       - name: Install locked dependencies
-        run: uv sync --locked
+        run: env -u VIRTUAL_ENV uv sync --locked
 
       - name: Run Ruff lint
-        run: uv run ruff check .
+        run: env -u VIRTUAL_ENV uv run ruff check .
 
       - name: Run Pytest unit and PostgreSQL integration suites
         env:
           APP_ENV: test
           DB_INTEGRATION_TESTS: "true"
           TEST_DATABASE_URL: postgresql+psycopg://postgres@127.0.0.1:5432/neonova_test
-        run: uv run pytest -v
+        run: env -u VIRTUAL_ENV uv run pytest -v
 
   frontend:
     name: Frontend CI (Node.js 22 / Next.js)

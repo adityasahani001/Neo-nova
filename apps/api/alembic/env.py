@@ -17,8 +17,11 @@ from neonova_api.db.session import build_connect_args
 
 config = context.config
 
-if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+if (
+    config.config_file_name is not None
+    and not config.attributes.get("skip_logging_config", False)
+):
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 target_metadata = Base.metadata
 
@@ -77,14 +80,21 @@ async def run_async_migrations() -> None:
     )
 
     try:
-        async with connectable.connect() as connection:
+        async with connectable.begin() as connection:
             await connection.run_sync(do_run_migrations)
     finally:
         await connectable.dispose()
 
 
 def run_migrations_online() -> None:
-    """Entry point for online migrations."""
+    """Entry point for online migrations supporting injected sync connections."""
+    preconfigured_connection = config.attributes.get("connection")
+    if isinstance(preconfigured_connection, Connection):
+        do_run_migrations(preconfigured_connection)
+        return
+    if preconfigured_connection is not None:
+        raise TypeError("Alembic config.attributes['connection'] must be a SQLAlchemy Connection.")
+
     asyncio.run(run_async_migrations())
 
 

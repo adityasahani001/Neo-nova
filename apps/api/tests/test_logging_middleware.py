@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from logging.config import fileConfig
+from pathlib import Path
 
 import httpx
 import pytest
@@ -179,3 +181,65 @@ def test_database_url_redaction_preserves_harmless_urls() -> None:
     assert redacted["embedded_msg"] == "Failed connecting to postgres://[REDACTED]@db.example:5432/neonova"
     assert redacted["request_url"] == "https://api.example/api/v1/health"
     assert redacted["docs_url"] == "/docs"
+
+
+async def test_logging_survives_alembic_file_config_interference(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Verify Alembic fileConfig does not break request logging, Uvicorn filter, or caplog."""
+    alembic_ini = Path(__file__).resolve().parents[1] / "alembic.ini"
+    root_logger = logging.getLogger()
+    saved_handlers = list(root_logger.handlers)
+    saved_level = root_logger.level
+
+    try:
+        # Ensure app loggers exist prior to fileConfig, mirroring test collection order.
+        create_app(Settings(_env_file=None, app_env="test"))
+
+        # Standard fileConfig with disable_existing_loggers=False preserves existing loggers.
+        fileConfig(str(alembic_ini), disable_existing_loggers=False)
+        assert logging.getLogger("neonova_api.core.middleware").disabled is False
+        assert logging.getLogger("uvicorn.error").disabled is False
+
+        # Even if an external tool runs fileConfig(disable_existing_loggers=True),
+        # configure_logging() via create_app() restores app and server loggers cleanly.
+        fileConfig(str(alembic_ini), disable_existing_loggers=True)
+        # Re-attach Pytest's caplog handler because fileConfig replaces root handlers;
+        # this mirrors subsequent tests acquiring a fresh caplog fixture.
+        for handler in saved_handlers:
+            if handler not in root_logger.handlers:
+                root_logger.addHandler(handler)
+
+        app = create_app(Settings(_env_file=None, app_env="test"))
+
+        async with open_test_client(app) as app_client:
+            with caplog.at_level(logging.INFO):
+                resp = await app_client.get(
+                    "/api/v1/health?secret=SYNTHETIC_ALEMBIC_QUERY_SECRET",
+                    headers={"Authorization": "Bearer SYNTHETIC_ALEMBIC_BEARER"},
+                )
+
+        assert resp.status_code == 200
+        assert "request_completed" in caplog.text
+        assert "SYNTHETIC_ALEMBIC_QUERY_SECRET" not in caplog.text
+        assert "SYNTHETIC_ALEMBIC_BEARER" not in caplog.text
+
+        server_logger = logging.getLogger("uvicorn.error")
+        with caplog.at_level(logging.ERROR):
+            try:
+                raise RuntimeError("SYNTHETIC_ALEMBIC_EXCEPTION_SECRET")
+            except RuntimeError:
+                server_logger.exception("Exception after fileConfig")
+
+        assert "RuntimeError" in caplog.text
+        assert "details suppressed" in caplog.text
+        assert "SYNTHETIC_ALEMBIC_EXCEPTION_SECRET" not in caplog.text
+    finally:
+        for handler in list(root_logger.handlers):
+            if handler not in saved_handlers and not getattr(handler, _APP_HANDLER_ATTR, False):
+                root_logger.removeHandler(handler)
+        for handler in saved_handlers:
+            if handler not in root_logger.handlers:
+                root_logger.addHandler(handler)
+        root_logger.setLevel(saved_level)
+        configure_logging("INFO", "test")

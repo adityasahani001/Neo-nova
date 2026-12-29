@@ -154,6 +154,15 @@ def configure_logging(log_level: str, app_env: str) -> None:
         root_logger.addHandler(handler)
 
     root_logger.setLevel(numeric_level)
+    root_logger.disabled = False
+
+    # Re-enable application loggers in case an external tool (such as logging.config.fileConfig
+    # with disable_existing_loggers=True) disabled previously registered stdlib loggers.
+    for logger_name, logger_obj in list(logging.Logger.manager.loggerDict.items()):
+        if isinstance(logger_obj, logging.Logger) and (
+            logger_name == "neonova_api" or logger_name.startswith("neonova_api.")
+        ):
+            logger_obj.disabled = False
 
     # Suppress Uvicorn's raw access logger so query strings and duplicate access lines
     # are not emitted alongside RequestContextMiddleware's sanitized structured logs.
@@ -164,6 +173,8 @@ def configure_logging(log_level: str, app_env: str) -> None:
     # Sanitize server exception records before any handler receives them.
     for logger_name in ("uvicorn", "uvicorn.error", "uvicorn.asgi"):
         server_logger = logging.getLogger(logger_name)
+        server_logger.disabled = False
+        server_logger.propagate = True
         if not any(
             isinstance(item, UvicornExceptionFilter)
             for item in server_logger.filters
