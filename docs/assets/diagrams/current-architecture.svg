@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-labelledby="cur-title cur-desc">
+  <title id="cur-title">NEO NOVA 2.0 Current Implemented System Architecture (Phase 2.5)</title>
+  <desc id="cur-desc">Implemented architecture showing Browser Client, Next.js 16 frontend and health proxy, FastAPI modular monolith, Neon PostgreSQL 16 development database, Alembic migrations, and GitHub Actions postgres:16 CI container.</desc>
+  <defs>
+    <marker id="arrow-ivory" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#FAF7F2" />
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F2B8C6" />
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E8C77B" />
+    </marker>
+    <marker id="arrow-sage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A3B899" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="958" height="538" rx="16" fill="#191817" stroke="#433A35" stroke-width="2" />
+
+  <!-- Header -->
+  <text x="28" y="38" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700">Current Implemented System Architecture (Phases 2.2 - 2.5)</text>
+  <text x="28" y="58" fill="#A69B92" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">Source-verified components active in main and validated on GitHub Codespaces &amp; CI</text>
+
+  <!-- Legend -->
+  <g transform="translate(515, 22)">
+    <rect x="0" y="0" width="132" height="26" rx="6" fill="#26211F" stroke="#A3B899" stroke-width="1.5" />
+    <circle cx="14" cy="13" r="4.5" fill="#A3B899" />
+    <text x="26" y="17" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600">Implemented</text>
+
+    <rect x="142" y="0" width="144" height="26" rx="6" fill="#26211F" stroke="#F2B8C6" stroke-width="1.5" />
+    <circle cx="156" cy="13" r="4.5" fill="#F2B8C6" />
+    <text x="168" y="17" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600">Neon Dev PG 16</text>
+
+    <rect x="296" y="0" width="122" height="26" rx="6" fill="#26211F" stroke="#E8C77B" stroke-width="1.5" />
+    <circle cx="310" cy="13" r="4.5" fill="#E8C77B" />
+    <text x="322" y="17" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600">CI Test Service</text>
+  </g>
+
+  <!-- Column 1: Client Tier -->
+  <rect x="24" y="84" width="176" height="424" rx="12" fill="#26211F" stroke="#433A35" stroke-width="1.5" />
+  <text x="40" y="110" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">CLIENT TIER</text>
+
+  <rect x="38" y="128" width="148" height="122" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="52" y="152" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Browser Client</text>
+  <text x="52" y="172" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Dark / Light Warm UI</text>
+  <text x="52" y="192" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/chat &amp; /chat/[id]</text>
+  <text x="52" y="209" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/usage (foundation)</text>
+  <text x="52" y="226" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/settings (Diagnostics)</text>
+
+  <rect x="38" y="274" width="148" height="104" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="52" y="298" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">React Contexts</text>
+  <text x="52" y="318" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">ThemeProvider</text>
+  <text x="52" y="335" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">HealthProvider (8s)</text>
+  <text x="52" y="352" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">ChatDraftProvider</text>
+  <text x="52" y="369" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">WorkspacePreferences</text>
+
+  <rect x="38" y="402" width="148" height="86" rx="10" fill="#221E1C" stroke="#433A35" stroke-width="1.2" />
+  <text x="52" y="425" fill="#E8C77B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700">Boundary Note</text>
+  <text x="52" y="444" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">No DB URLs or secrets</text>
+  <text x="52" y="459" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">exposed to client JS;</text>
+  <text x="52" y="474" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">chat is preview-only.</text>
+
+  <!-- Column 2: Frontend Tier -->
+  <rect x="228" y="84" width="206" height="424" rx="12" fill="#26211F" stroke="#433A35" stroke-width="1.5" />
+  <text x="244" y="110" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">APPS/WEB (:3000)</text>
+
+  <rect x="242" y="128" width="178" height="122" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="256" y="152" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Next.js 16 App Router</text>
+  <text x="256" y="172" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">React 19 + TypeScript</text>
+  <text x="256" y="191" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Tailwind CSS v4 Tokens</text>
+  <text x="256" y="210" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">react-markdown + GFM</text>
+  <text x="256" y="229" fill="#A3B899" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">rehype-sanitize (XSS-safe)</text>
+
+  <rect x="242" y="274" width="178" height="120" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="256" y="298" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Same-Origin Proxy</text>
+  <text x="256" y="318" fill="#F2B8C6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11">GET /api/health</text>
+  <text x="256" y="338" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Server-only Base URL</text>
+  <text x="256" y="355" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">4s AbortSignal.timeout</text>
+  <text x="256" y="372" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Cache-Control: no-store</text>
+
+  <!-- Column 3: Backend Tier -->
+  <rect x="462" y="84" width="246" height="424" rx="12" fill="#26211F" stroke="#433A35" stroke-width="1.5" />
+  <text x="478" y="110" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">APPS/API — FASTAPI (:8000)</text>
+
+  <rect x="476" y="128" width="218" height="94" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="490" y="151" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Pure ASGI Middleware</text>
+  <text x="490" y="170" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">RequestContextMiddleware</text>
+  <text x="490" y="187" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">X-Request-ID + Security Headers</text>
+  <text x="490" y="204" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">CORSMiddleware + 500 Parity</text>
+
+  <rect x="476" y="236" width="218" height="86" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="490" y="259" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Core &amp; Observability</text>
+  <text x="490" y="278" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Pydantic Settings (.env order)</text>
+  <text x="490" y="295" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">structlog + DSN/Token Redactor</text>
+  <text x="490" y="312" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Sanitized JSON Error Envelope</text>
+
+  <rect x="476" y="336" width="218" height="68" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="490" y="358" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Versioned API (/api/v1)</text>
+  <text x="490" y="376" fill="#A3B899" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">GET /health  (Liveness, DB-free)</text>
+  <text x="490" y="393" fill="#F2B8C6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">GET /ready   (SELECT 1 Probe)</text>
+
+  <rect x="476" y="418" width="218" height="76" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="490" y="440" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Async Data Access</text>
+  <text x="490" y="458" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">SQLAlchemy 2 + psycopg v3</text>
+  <text x="490" y="475" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">7 ORM Models &amp; Monetary Guards</text>
+
+  <!-- Column 4: Data & Migrations -->
+  <rect x="736" y="84" width="200" height="424" rx="12" fill="#26211F" stroke="#433A35" stroke-width="1.5" />
+  <text x="752" y="110" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">POSTGRESQL 16</text>
+
+  <rect x="750" y="128" width="172" height="156" rx="10" fill="#332B28" stroke="#F2B8C6" stroke-width="1.8" />
+  <text x="764" y="152" fill="#F2B8C6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Neon PG 16 (Dev Only)</text>
+  <text x="764" y="172" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">Rev: 20261228_0001</text>
+  <text x="764" y="191" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Pooled DATABASE_URL</text>
+  <text x="764" y="208" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Direct MIGRATION_URL</text>
+  <text x="764" y="225" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">TLS: verify-full</text>
+  <text x="764" y="242" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Exported PGSSLROOTCERT</text>
+  <text x="764" y="259" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Ready timeout: 15.0s</text>
+
+  <rect x="750" y="302" width="172" height="90" rx="10" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="764" y="325" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">Alembic CLI</text>
+  <text x="764" y="344" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Explicit DDL only</text>
+  <text x="764" y="361" fill="#A3B899" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">upgrade head / check</text>
+  <text x="764" y="378" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">NullPool direct engine</text>
+
+  <rect x="750" y="408" width="172" height="86" rx="10" fill="#332B28" stroke="#E8C77B" stroke-width="1.5" />
+  <text x="764" y="431" fill="#E8C77B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" font-weight="700">CI postgres:16</text>
+  <text x="764" y="450" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Ephemeral neonova_test</text>
+  <text x="764" y="467" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">PR #5 &amp; PR #6 merged</text>
+  <text x="764" y="484" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Isolated from Neon dev</text>
+
+  <!-- Connectors -->
+  <path d="M 186 326 L 238 326" fill="none" stroke="#FAF7F2" stroke-width="1.8" marker-end="url(#arrow-ivory)" />
+  <text x="192" y="317" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9">8s</text>
+
+  <path d="M 420 334 L 444 334 L 444 175 L 472 175" fill="none" stroke="#FAF7F2" stroke-width="1.8" marker-end="url(#arrow-ivory)" />
+  <text x="415" y="164" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9">/api/v1/health</text>
+
+  <path d="M 694 452 L 720 452 L 720 198 L 746 198" fill="none" stroke="#F2B8C6" stroke-width="1.8" marker-end="url(#arrow-pink)" />
+  <text x="702" y="188" fill="#F2B8C6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9">Pooled</text>
+
+  <path d="M 836 302 L 836 288" fill="none" stroke="#A3B899" stroke-width="1.8" marker-end="url(#arrow-sage)" />
+
+  <path d="M 694 468 L 746 468" fill="none" stroke="#E8C77B" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow-gold)" />
+</svg>

@@ -24,6 +24,8 @@ Welcome to the central documentation hub for **NEO NOVA 2.0** (*Agentic AI & Kno
 | [Product Requirements](./planning/PRODUCT_REQUIREMENTS.md) | Prioritized functional (`FR-01`–`FR-14`) and non-functional (`NFR-01`–`NFR-06`) platform requirements |
 | [Technology Stack](./planning/TECH_STACK.md) | Approved stack selections, architectural rationale, runtime versions, and lockfile policies |
 | [Cloud & Infrastructure Strategy](./planning/CLOUD_STRATEGY.md) | Dev/CI/Prod hosting separation, GitHub Student Developer Pack evaluation, and exit-portability plan |
+| [Current Architecture Diagram (SVG)](./assets/diagrams/current-architecture.svg) | Warm-themed SVG visualization of the implemented Phase 2.5 architecture |
+| [Target Architecture Diagram (SVG)](./assets/diagrams/target-architecture.svg) | Warm-themed SVG visualization distinguishing Phase 2.5, Phase 2.6, and Phases 3–5 |
 | [Changelog (`CHANGELOG.md`)](../CHANGELOG.md) | Verified milestone history across `legacy/v1` (`v1.0.0`) and NEO NOVA 2.0 phases |
 
 ## Recommended Reading Order
@@ -37,4 +39,4 @@ Welcome to the central documentation hub for **NEO NOVA 2.0** (*Agentic AI & Kno
 
 - **Source-of-Truth Alignment:** All schemas, environment variables, HTTP status codes, and file paths are verified directly against `apps/api/`, `apps/web/`, and `.github/workflows/ci.yml`.
 - **No Unverified Claims:** Implemented components and future roadmap features are separated clearly; no credentials, live database endpoints, or unexecuted runtime claims are published.
-- **Editable Diagrams:** Architecture, sequence, lifecycle, trust-boundary, and ER diagrams are maintained in native Mermaid syntax directly inside Markdown.
+- **Editable Diagrams:** Architecture, sequence, lifecycle, trust-boundary, and ER diagrams are maintained in native Mermaid syntax and self-contained SVGs under `docs/assets/diagrams/`.
