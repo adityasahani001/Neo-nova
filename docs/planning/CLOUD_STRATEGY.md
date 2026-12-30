@@ -4,9 +4,9 @@
 
 | Environment | Database Strategy | Compute Hosting | Notes |
 | :--- | :--- | :--- | :--- |
-| **Local Development** | **Dedicated development-only Neon PostgreSQL** (preferred while local Docker & WSL 2 remain unavailable) | Native `uv run uvicorn` + `npm run dev` | Subject to account availability, free-tier limits, and owner approval before provisioning. Docker Compose remains ready for CI and future local container use. |
-| **Testing (CI & Local)** | Ephemeral PostgreSQL service container in GitHub Actions (`pgvector/pgvector:pg16`) or isolated test DB | GitHub Actions runners | Strictly separate `DATABASE_URL`; never point tests at development or production data. |
-| **Staging / Production** | Dedicated managed PostgreSQL (`pgvector` enabled) | Containerized cloud deployment (Azure Container Apps / Heroku / Vercel) | Strictly isolated credentials and secrets per GitHub Environment. |
+| **Development (Codespaces & Local)** | **Dedicated development-only Neon PostgreSQL** (provisioned and validated for Phase 2.5) | GitHub Codespaces (`Ubuntu 24.04`, `uvicorn` + `npm run dev`) | Uses pooled `DATABASE_URL`, direct unpooled `MIGRATION_DATABASE_URL`, TLS `verify-full` + exported `PGSSLROOTCERT`, `DB_READY_TIMEOUT_SECONDS=15.0` (app default `2.0`), and persistent Codespaces config; migrated to `20261228_0001` with `alembic check` and `/api/v1/ready` HTTP `200` `"ok"`. Strictly development-only, not production hosting (see [Database Setup Guide](../guides/DATABASE_SETUP.md)). |
+| **Testing (CI & Isolated Local)** | Ephemeral `postgres:16` service container in GitHub Actions (upgrading to `pgvector` in Phase 4) | GitHub Actions runners | Strictly separate `TEST_DATABASE_URL` targeting disposable `*_test` databases; never point tests at development or production data. |
+| **Staging / Production (Future Phase 6)** | Separate dedicated managed PostgreSQL (`pgvector` enabled later) | Containerized cloud deployment (Azure Container Apps / Heroku / Vercel) | Not provisioned yet; strictly isolated production credentials, separate database projects/branches, and per-environment secrets upon Phase 6 deployment. |
 
 ## 2. GitHub Student Developer Pack & Free-Tier Evaluation
 

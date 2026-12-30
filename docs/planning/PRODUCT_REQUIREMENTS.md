@@ -1,4 +1,4 @@
-﻿# Product Requirements Document â€” NEO NOVA 2.0
+﻿# Product Requirements Document — NEO NOVA 2.0
 
 **Tagline:** *Reason. Retrieve. Remember. Act.*
 **Target Release:** `v2.0.0` (built on `main`; academic `v1.0.0` preserved on `legacy/v1` and tag `v1.0.0`)
