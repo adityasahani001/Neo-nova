@@ -1,88 +1,167 @@
 # System Architecture — NEO NOVA 2.0
 
-## 1. High-Level Architecture (Phase 2 vs. Future Phases)
+This document describes the architecture of **NEO NOVA 2.0** as implemented through **Phase 2.5**, clearly separated from upcoming **Phase 2.6** and **Phases 3–5** capabilities. All implemented flows map directly to `apps/api/` and `apps/web/`.
 
-NEO NOVA 2.0 uses a **modular monolith** backend (`apps/api`) paired with a **Next.js App Router** frontend (`apps/web`). Solid lines represent **Phase 2** components; dashed lines represent **Phases 3–5** modules.
+## 1. Architectural Principles & Modular Monolith Design
+
+- **Modular Monolith First:** Backend capabilities reside in one deployable FastAPI service (`apps/api`) with strict internal module boundaries (`core/`, `api/v1/`, `db/`, `models/`, `schemas/`, and future `modules/`). This avoids premature microservice network overhead while keeping domain boundaries clean for future extraction if required.
+- **Explicit Boundaries Over Implicit Magic:** Migrations never auto-execute on application startup (`alembic upgrade head` is explicit); database readiness (`SELECT 1`) stays independent of liveness (`/api/v1/health`); and browser clients never hold database URLs or future LLM provider credentials.
+- **Fail-Safe Defaults:** Protected environments (`staging`, `production`) enforce database readiness, require explicit `MIGRATION_DATABASE_URL`, reject insecure TLS modes, hide OpenAPI `/docs` unless explicitly enabled, and reject wildcard `*` CORS origins when credentials are enabled.
+- **Async Non-Blocking I/O:** Both FastAPI handlers (`uvicorn` + pure ASGI middleware) and database access (`SQLAlchemy 2.x` async + `psycopg` v3) execute asynchronously so future Phase 3–5 SSE streaming and LangGraph workflows do not block worker threads.
+
+## 2. Current System Architecture (Implemented — Phases 2.2–2.5)
+
+Only components implemented and present in the repository today are shown below:
 
 ```mermaid
 flowchart TB
-    Browser["Client Browser (Desktop / Mobile)"]
+    Browser["Browser Client\n(Next.js UI, Dark/Light Warm Theme)"]
 
-    subgraph Web["apps/web — Next.js App Router (Node.js LTS)"]
-        Pages["Server/Client Pages: Auth, Workspace, Settings (Phase 2)"]
-        Proxy["Same-Origin /api Proxy or Same-Site Subdomain Boundary"]
-        StreamUI["SSE Stream & Citation Renderer (Phase 3–4)"]
+    subgraph Web["apps/web — Next.js 16 App Router (:3000)"]
+        Routes["App Router Pages\n/ -> /chat, /chat/[id] (preview), /usage, /settings"]
+        Providers["Client Contexts\nThemeProvider, HealthProvider, ChatDraftProvider, WorkspacePrefs"]
+        HealthProxy["Server Route Handler\nGET /api/health (4s timeout, no-store)"]
     end
 
-    subgraph API["apps/api — FastAPI Modular Monolith (Python 3.12)"]
-        Middleware["CORS, X-Request-ID, structlog, Error Sanitizer (Phase 2)"]
-        P2Modules["Phase 2 Modules: health, auth, users, conversations"]
-        FutureMods["Future Modules: chat, knowledge, research, agents, memory, connect, analytics"]
+    subgraph API["apps/api — FastAPI Modular Monolith (:8000)"]
+        Middleware["ASGI Pipeline\nRequestContextMiddleware (X-Request-ID, Security Headers) -> CORSMiddleware"]
+        Handlers["Global Exception Handlers\nAppError, HTTPException, 422 Validation, 500 Sanitizer"]
+        Config["Pydantic Settings + Structlog\nDeterministic .env Precedence & Redaction"]
+        HealthEP["GET /api/v1/health\n(DB-Independent Liveness)"]
+        ReadyEP["GET /api/v1/ready\n(Config + Lifespan + SELECT 1 Probe)"]
+        DBLayer["Async DB Layer\ncreate_db_engine, AsyncSession (expire_on_commit=False), 7 ORM Models"]
     end
 
-    subgraph Data["Data & Storage"]
-        PG[("PostgreSQL 16 (Phase 2 Core Schema)")]
-        PGVec[("pgvector + tsvector (Phase 4)")]
-        Redis[("Redis: Rate Limit & Cache (Phase 3/5)")]
-        S3[("S3-Compatible Object Storage (Phase 4)")]
+    subgraph Data["PostgreSQL 16 Storage"]
+        NeonRuntime[("Neon PostgreSQL 16 (Dev)\nPooled Runtime (DATABASE_URL)")]
+        Alembic["Alembic CLI (20261228_0001)\nDirect Unpooled MIGRATION_DATABASE_URL"]
+        CI_PG[("CI postgres:16 Service\nEphemeral neonova_test")]
     end
 
-    subgraph AI["External AI & Observability (Phase 3–5)"]
-        LiteLLM["LiteLLM Gateway: Gemini, Groq (Phase 3)"]
-        LangGraph["LangGraph + Web Search + MCP (Phase 5)"]
-        Telemetry["OpenTelemetry + Langfuse + Evals (Phase 5)"]
-    end
-
-    Browser -->|"HTTPS"| Pages
-    Pages -->|"JSON + HttpOnly Cookies + CSRF"| Proxy
-    Proxy -->|"REST /api/v1"| Middleware
-    StreamUI -.->|"HTTPS SSE"| Middleware
-    Middleware --> P2Modules
-    Middleware -.-> FutureMods
-    P2Modules -->|"Async SQLAlchemy 2 + psycopg"| PG
-    FutureMods -.-> PGVec
-    FutureMods -.-> Redis
-    FutureMods -.-> S3
-    FutureMods -.-> LiteLLM
-    FutureMods -.-> LangGraph
-    FutureMods -.-> Telemetry
+    Browser -->|"HTTP"| Routes
+    Routes --> Providers
+    Providers -->|"Same-Origin GET /api/health (8s client timeout)"| HealthProxy
+    HealthProxy -->|"GET /api/v1/health"| Middleware
+    Middleware --> HealthEP
+    Middleware --> ReadyEP
+    Middleware --> Handlers
+    Config --> Middleware
+    ReadyEP -->|"SELECT 1 (DB_READY_TIMEOUT_SECONDS)"| DBLayer
+    DBLayer -->|"verify-full + PGSSLROOTCERT\nprepare_threshold=None"| NeonRuntime
+    Alembic -->|"NullPool DDL"| NeonRuntime
+    DBLayer -.->|"Automated CI Suite"| CI_PG
 ```
 
-## 2. Monorepo & Component Boundaries
+## 3. Frontend-to-Backend Request Sequence
 
-```text
-Neo-nova/
-├── .github/workflows/       # Incremental GitHub Actions (CI expands per stage)
-├── apps/
-│   ├── api/                 # FastAPI backend (src/neonova_api/{main.py,core/,api/,modules/}, alembic/, tests/)
-│   └── web/                 # Next.js frontend (src/{app/,components/,lib/,types/}, public/)
-├── docs/                    # planning/, architecture/, security/
-├── .env.example             # Non-secret environment contract
-├── .gitignore               # Targeted secret exclusions (replacing v1 *.json rule)
-├── README.md
-├── SECURITY.md
-└── CHANGELOG.md
+Browser health diagnostics route exclusively through Next.js `/api/health` (`apps/web/src/app/api/health/route.ts`) rather than calling FastAPI directly from client JavaScript, keeping `BACKEND_API_BASE_URL` strictly server-side:
+
+```mermaid
+sequenceDiagram
+    participant UI as Browser (HealthProvider)
+    participant Next as Next.js (/api/health)
+    participant MW as FastAPI RequestContextMiddleware
+    participant EP as /api/v1/health or /api/v1/ready
+    participant PG as PostgreSQL 16
+
+    UI->>Next: GET /api/health (8s browser AbortController)
+    Next->>MW: GET /api/v1/health (4s AbortSignal.timeout, Accept: application/json)
+    MW->>MW: Validate/generate X-Request-ID & bind structlog contextvars
+    MW->>EP: Route request
+    EP-->>MW: 200 OK {"status":"ok","service":"neonova-api","version":"2.0.0-dev"}
+    MW-->>Next: 200 OK + X-Request-ID + Security Headers + Cache-Control: no-store
+    Next->>Next: Validate schema via isBackendHealthPayload()
+    Next-->>UI: 200 {"status":"connected","backend":{...}} (or 503 unavailable)
+
+    Note over MW,PG: Direct Operator / Probe Readiness Flow
+    MW->>EP: GET /api/v1/ready
+    EP->>PG: asyncio.wait_for(SELECT 1, timeout=DB_READY_TIMEOUT_SECONDS)
+    alt Query succeeds within timeout
+        PG-->>EP: 1
+        EP-->>MW: 200 {"status":"ready","checks":{"configuration":"ok","lifecycle":"ok","database":"ok"}}
+    else TimeoutError / SQLAlchemyError / Missing Required DB
+        EP-->>MW: 503 {"status":"not_ready","checks":{...,"database":"not_ready"}}
+    end
 ```
 
-*Note: Future folders (`infra/`, `evaluations/`, `tests/` E2E) are added when their respective phases begin—avoiding empty placeholder directories.*
+## 4. Backend Application Lifecycle
 
-### V1 File Disposition on `main` (Preserved in `legacy/v1` & `v1.0.0`)
-- **Retire from `main` in Phase 2.2 (once replacement foundation starts):** `app.py`, `requirements.txt`, `index.html`, `script.js`, `style.css`.
-- **Migrate in Phase 2.2:** `N.jpg` -> `apps/web/public/images/neo-nova-logo.jpg`.
-- **Retain solely in `legacy/v1` & `v1.0.0`:** Academic PDF report, 15.4 MB PPTX presentation, and v1 screenshot (`README.md` will link directly to `legacy/v1` and `v1.0.0`).
+FastAPI initializes configuration, logging, database engines, and graceful shutdown cleanup through `create_app()` and `lifespan` in `apps/api/src/neonova_api/main.py`:
 
-## 3. Backend Modular Monolith (`apps/api`)
-- **Entry & Lifespan (`main.py`):** Configures `structlog`, pure ASGI `RequestContextMiddleware` (`X-Request-ID`, security headers), strict CORS allowlist, centralized sanitized error handlers, and async SQLAlchemy `Engine` initialization & disposal when `DATABASE_URL` is configured.
-- **Core (`core/`):** `config.py` (`pydantic-settings` including Postgres normalization, pool bounds, TLS `verify-full` guards, and direct migration URL resolution), `logging.py` (`structlog` + targeted DB DSN credential scrubbing), `middleware.py`, `exceptions.py`. *(Auth `security.py` arrives in Phase 2.6.)*
-- **Database & Models (`db/`, `models/`, `alembic/`):** Phase 2.5 introduces `db/base.py` (naming conventions, `TimestampMixin`), `db/monetary.py` (`Decimal` validation), `db/session.py` (`create_db_engine`, `create_session_factory`, bounded `SELECT 1` readiness probe), `db/dependencies.py` (`get_db`), `db/pricing.py` (transactional pricing versioning), seven core/ledger ORM models (`users`, `user_preferences`, `conversations`, `messages`, `model_pricing`, `usage_events`, `budgets`), and credential-free async Alembic migrations.
-- **API Endpoints (`api/v1/`):** `health` (`/health` DB-free liveness, `/ready` connectivity probe). Auth, user preferences, and conversation CRUD routes arrive in Phase 2.6; future AI modules (`chat`, `knowledge`, `agents`, `memory`, `connect`, `usage`) plug into `modules/` / `api/v1/` cleanly.
+```mermaid
+flowchart TD
+    Start(["create_app(settings)"]) --> LogInit["configure_logging(log_level, app_env)\n(idempotent structlog + UvicornExceptionFilter)"]
+    LogInit --> AppBuild["Instantiate FastAPI\n(/docs hidden if APP_ENV=production)"]
+    AppBuild --> Register["Register exception handlers & ASGI middleware\n(CORSMiddleware inside RequestContextMiddleware)"]
+    Register --> LifespanStart["Enter lifespan() startup"]
+    LifespanStart --> CheckDB{"DATABASE_URL\nconfigured?"}
+    CheckDB -- "Yes" --> EngineInit["create_db_engine(settings)\ncreate_session_factory(engine)"]
+    CheckDB -- "No" --> NoEngine["db_engine = None\n(Allowed in dev/test; ready checks DB_REQUIRED)"]
+    EngineInit --> MarkReady["app.state.is_ready = True\nLog application_startup"]
+    NoEngine --> MarkReady
+    MarkReady --> Serving(["Serving Requests"])
+    Serving --> Shutdown["Enter lifespan() shutdown"]
+    Shutdown --> MarkDown["app.state.is_ready = False"]
+    MarkDown --> Dispose{"db_engine\nexists?"}
+    Dispose -- "Yes" --> DoDispose["await engine.dispose()\nClear state references"]
+    Dispose -- "No" --> LogStop["Log application_shutdown"]
+    DoDispose --> LogStop
+```
 
-## 4. Frontend App Router (`apps/web`)
-- **Server vs. Client Boundaries:** Root layout, route entry pages (`/`, `/chat`, `/chat/[id]`, `/usage`, `/settings`), and the `/api/health` route handler execute on the server; interactive workspace shell (`WorkspaceShell`, collapsible desktop sidebar, native `<dialog>` mobile drawer), theme switcher (`ThemeProvider`), centralized health state (`HealthProvider`), in-memory draft protection (`ChatDraftProvider`), safe Markdown copy blocks, and multiline `ChatComposer` run as Client Components.
-- **Routes:**
-  - **Phase 2.4 Active Workspace:** `/` (redirects to `/chat`), `/chat` (centered minimalist welcome screen & draft composer), `/chat/[id]` (preview fixture viewer & unknown-thread fallback), `/usage` (**Usage & Costs** frontend foundation with honest empty/unavailable metrics, breakdown taxonomy, and budget overview), and `/settings` (two accessible tabs: **General** for theme/model defaults, and **Diagnostics** for live backend health & Preview Fixtures links). Non-chat NOVA modules (`NOVA Knowledge`, `Research`, `Agents`, `Connect`, `Playground`) remain registered internally and stay hidden from workspace navigation until enabled; `NOVA Analytics` consolidates into `/usage`.
-  - **Phase 2.6 Auth Routes (Planned):** `(auth)/login`, `(auth)/register`, `(auth)/verify-email`, `(auth)/reset-password`.
-- **Same-Origin / Same-Site Deployment Boundary:**
-  - **Local Dev & Standard Web:** Current Phase 2.4 backend liveness checks route exclusively through Next.js `/api/health` -> FastAPI `/api/v1/health` using server-only `BACKEND_API_BASE_URL` (4s server / 8s browser timeout, single shared `HealthProvider` consumed in **Settings → Diagnostics**). Phase 2.5 adds PostgreSQL persistence (including usage event, pricing, and budget tables) and Phase 2.6 introduces authenticated cookie flows via a same-origin proxy or same-site origins with explicit CORS (`allow_credentials=True`) and user-scoped vs. admin-only usage access controls.
-  - **Production (especially Phase 3 SSE):** Deploy frontend and API on **same-site subdomains** (`app.<domain>` and `api.<domain>`) with `HttpOnly; Secure; SameSite=Lax; Domain=.<domain>` cookies and explicit `X-CSRF-Token` validation, avoiding serverless proxy buffering on SSE streams while keeping cookies same-site.
-- **Safe Rendering:** All assistant/preview Markdown renders via `react-markdown` + `remark-gfm` + `rehype-sanitize` with raw HTML and Markdown `<img>` tags disabled, link schemes restricted to `http:`, `https:`, and `mailto:`, and horizontal scrolling contained inside code blocks and GFM tables (never `dangerouslySetInnerHTML` or `innerHTML`).
+## 5. Database Connectivity Architecture
+
+Database connections are separated by workload (`apps/api/src/neonova_api/db/session.py` and `apps/api/alembic/env.py`):
+
+```mermaid
+flowchart LR
+    Config["Settings (core/config.py)\nnormalize_postgres_url() & TLS Guards"] --> RuntimePath
+    Config --> MigrationPath
+    Config --> TestPath
+
+    subgraph RuntimePath["FastAPI Async Runtime"]
+        Engine["create_db_engine()\npool_pre_ping=True, hide_parameters=True,\nstatement_timeout=db_statement_timeout_ms"]
+        PoolCheck{"Host contains\n-pooler. or\nDB_USE_POOLER?"}
+        Engine --> PoolCheck
+        PoolCheck -- "Yes (Neon Pooler)" --> DisPrep["prepare_threshold=None\n(psycopg transaction-pooler safe)"]
+        PoolCheck -- "No (Direct)" --> DirectOpts["Standard psycopg connect_args"]
+        DisPrep --> Session["AsyncSession (expire_on_commit=False)\nget_db() auto-rollback on error"]
+    end
+
+    subgraph MigrationPath["Alembic Migrations (20261228_0001)"]
+        ResolveMig["resolve_migration_url()\nBlocks pooled fallback"] --> NullPool["AsyncEngine (NullPool, hide_parameters=True)"]
+        NullPool --> AlembicOnline["run_async_migrations() / injected Connection"]
+    end
+
+    subgraph TestPath["CI Integration Suite"]
+        Guard["conftest.py Guardrails\nDB_INTEGRATION_TESTS=true\nLocal/CI host & *_test DB only"] --> InjConn["run_alembic_command()\nasync conn.run_sync()"]
+    end
+```
+
+## 6. Component Responsibilities
+
+### Frontend (`apps/web`)
+- **Server vs. Client Boundaries:** Route entries (`/`, `/chat`, `/chat/[id]`, `/usage`, `/settings`), metadata layout, and `GET /api/health` execute server-side. Interactive shell state (`WorkspaceShell`, collapsible desktop sidebar, `<dialog>` mobile drawer), theme state (`ThemeProvider`), health polling (`HealthProvider`), local draft retention (`ChatDraftProvider`), and prompt composition execute in Client Components.
+- **Safe Rendering & Warm Design System:** Preview assistant Markdown uses `react-markdown` + `remark-gfm` + `rehype-sanitize`, disabling raw HTML and remote Markdown images and restricting link protocols to `http:`, `https:`, and `mailto:`. Multi-tone espresso/ivory/pastel-pink/muted-gold tokens are centralized in `apps/web/src/app/globals.css`.
+
+### Backend (`apps/api`)
+- **Configuration (`core/config.py`):** Merges process environment > `<repo-root>/.env` > `apps/api/.env` > defaults deterministically independent of current working directory. Normalizes `postgres://` and `postgresql://` to `postgresql+psycopg://` without modifying percent-encoded credentials.
+- **Middleware (`core/middleware.py`):** Pure ASGI `RequestContextMiddleware` runs outermost (`CORSMiddleware` registered inside it via Starlette reverse wrapping order), validating `X-Request-ID` (`^[A-Za-z0-9._-]{1,64}$`), measuring duration, attaching security headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, plus `Cache-Control: no-store` on `/api/*`), and clearing `structlog.contextvars` cleanly after every request. Notably, because it operates as pure ASGI middleware rather than `BaseHTTPMiddleware`, it does not buffer response bodies (compatibility verified statically; live incremental SSE network streaming will be verified in Phase 3).
+- **Logging & Exceptions (`core/logging.py`, `core/exceptions.py`):** `structlog` uses `ConsoleRenderer` in `development` and `JSONRenderer` otherwise, applying recursive redaction on sensitive keys (`authorization`, `cookie`, `password`, `token`, DSN passwords, etc.) and attaching `UvicornExceptionFilter` to strip raw tracebacks from `uvicorn.*` error logs while suppressing `uvicorn.access`. `unhandled_exception_handler` mirrors CORS policy on HTTP `500` responses (since `ServerErrorMiddleware` sits outside `CORSMiddleware`) and returns sanitized JSON envelopes containing `request_id`.
+
+## 7. Target Platform Architecture (Planned — Phases 2.6 & 3–5)
+
+Dashed nodes below represent **planned future phases**, not currently deployed runtime services:
+
+```mermaid
+flowchart TB
+    Browser["Browser Client"] -->|"HTTPS"| Next["apps/web (Next.js App Router)\nChat, Knowledge, Research, Usage, Auth Pages"]
+    Next -->|"REST + Cookies + CSRF"| FastAPI["apps/api (FastAPI Modular Monolith)\nauth, users, conversations (P2.6)\nchat, knowledge, agents, memory, connect, analytics (P3-5)"]
+    Browser -.->|"Phase 3 SSE (Same-Site api.domain)"| FastAPI
+
+    FastAPI --> PG[("PostgreSQL 16 + pgvector (P4)\nCore + Auth (P2.6) + Vectors/FTS (P4)")]
+    FastAPI -.->|"P3/P5"| Redis[("Redis\nDistributed Rate Limit & Cache")]
+    FastAPI -.->|"P4"| ObjectStore[("S3 / Cloudflare R2\nUploaded Documents")]
+    FastAPI -.->|"P3"| LiteLLM["LiteLLM Gateway\n(Gemini, Groq + Fallback)"]
+    FastAPI -.->|"P5"| LangGraph["LangGraph Orchestrator\nWeb Research + MCP + Memory"]
+    FastAPI -.->|"P5"| Observability["OpenTelemetry + Langfuse\nTraces & AI Evals"]
+```

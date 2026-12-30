@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560" role="img" aria-labelledby="tgt-title tgt-desc">
+  <title id="tgt-title">NEO NOVA 2.0 Target Agentic AI Platform Architecture</title>
+  <desc id="tgt-desc">Target architecture clearly separating implemented Phase 2.2-2.5 foundation in sage green, next milestone Phase 2.6 auth and user isolation in muted pink, and planned Phase 3-5 AI, RAG, memory, and agent systems in warm gold.</desc>
+  <defs>
+    <marker id="t-arrow-sage" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#A3B899" />
+    </marker>
+    <marker id="t-arrow-pink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#F2B8C6" />
+    </marker>
+    <marker id="t-arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#E8C77B" />
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="1" y="1" width="958" height="558" rx="16" fill="#191817" stroke="#433A35" stroke-width="2" />
+
+  <!-- Title -->
+  <text x="28" y="38" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="18" font-weight="700">Target Agentic AI &amp; Knowledge Intelligence Platform Architecture</text>
+  <text x="28" y="58" fill="#A69B92" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">Incremental modular monolith evolution distinguishing operational foundation from upcoming milestones</text>
+
+  <!-- Legend -->
+  <g transform="translate(462, 22)">
+    <rect x="0" y="0" width="150" height="26" rx="6" fill="#26211F" stroke="#A3B899" stroke-width="1.6" />
+    <circle cx="14" cy="13" r="4.5" fill="#A3B899" />
+    <text x="26" y="17" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600">Implemented (P2.5)</text>
+
+    <rect x="160" y="0" width="144" height="26" rx="6" fill="#26211F" stroke="#F2B8C6" stroke-width="1.6" stroke-dasharray="4 3" />
+    <circle cx="174" cy="13" r="4.5" fill="#F2B8C6" />
+    <text x="186" y="17" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600">Next Milestone (P2.6)</text>
+
+    <rect x="314" y="0" width="156" height="26" rx="6" fill="#26211F" stroke="#E8C77B" stroke-width="1.6" stroke-dasharray="4 3" />
+    <circle cx="328" cy="13" r="4.5" fill="#E8C77B" />
+    <text x="340" y="17" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600">Planned (Phases 3-5)</text>
+  </g>
+
+  <!-- Tier 1: Frontend -->
+  <rect x="24" y="84" width="276" height="248" rx="12" fill="#26211F" stroke="#433A35" stroke-width="1.5" />
+  <text x="40" y="109" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">FRONTEND (NEXT.JS APP ROUTER)</text>
+
+  <rect x="40" y="124" width="244" height="58" rx="8" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="54" y="146" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Workspace Shell &amp; Safe Markdown</text>
+  <text x="54" y="165" fill="#A3B899" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/chat, /usage, /settings, /api/health</text>
+
+  <rect x="40" y="192" width="244" height="58" rx="8" fill="#332B28" stroke="#F2B8C6" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="54" y="214" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Auth &amp; Persisted Threads (P2.6)</text>
+  <text x="54" y="233" fill="#F2B8C6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">(auth)/* + HttpOnly Cookies + CSRF</text>
+
+  <rect x="40" y="260" width="244" height="58" rx="8" fill="#332B28" stroke="#E8C77B" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="54" y="282" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">AI Modules UI (Phases 3-5)</text>
+  <text x="54" y="301" fill="#E8C77B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">SSE Streaming, Citations, Agents, Costs</text>
+
+  <!-- Tier 2: Backend Modular Monolith -->
+  <rect x="332" y="84" width="604" height="248" rx="12" fill="#26211F" stroke="#433A35" stroke-width="1.5" />
+  <text x="348" y="109" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">BACKEND MODULAR MONOLITH (FASTAPI / PYTHON 3.12)</text>
+
+  <!-- Edge Middleware -->
+  <rect x="348" y="124" width="572" height="46" rx="8" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="362" y="152" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">ASGI Edge: RequestContextMiddleware (X-Request-ID, Security Headers) • CORS • structlog Redaction</text>
+
+  <!-- Implemented Core Routes -->
+  <rect x="348" y="182" width="176" height="134" rx="8" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="362" y="205" fill="#A3B899" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Core Foundation</text>
+  <text x="362" y="226" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/api/v1/health</text>
+  <text x="362" y="243" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/api/v1/ready</text>
+  <text x="362" y="264" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">AsyncEngine &amp; get_db()</text>
+  <text x="362" y="280" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Decimal &amp; Pricing Guards</text>
+  <text x="362" y="296" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Alembic 20261228_0001</text>
+
+  <!-- Phase 2.6 Modules -->
+  <rect x="538" y="182" width="182" height="134" rx="8" fill="#332B28" stroke="#F2B8C6" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="552" y="205" fill="#F2B8C6" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Auth &amp; Users (P2.6)</text>
+  <text x="552" y="226" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/api/v1/auth/*</text>
+  <text x="552" y="243" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/api/v1/users/me/*</text>
+  <text x="552" y="260" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/api/v1/conversations/*</text>
+  <text x="552" y="280" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Argon2id, JWT + Refresh</text>
+  <text x="552" y="296" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Cross-user 404 isolation</text>
+
+  <!-- Phase 3-5 Modules -->
+  <rect x="734" y="182" width="186" height="134" rx="8" fill="#332B28" stroke="#E8C77B" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="748" y="205" fill="#E8C77B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">AI Modules (P3 - P5)</text>
+  <text x="748" y="226" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/chat/* (SSE Stream)</text>
+  <text x="748" y="243" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/knowledge/* (RAG)</text>
+  <text x="748" y="260" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/agents/* &amp; /memory/*</text>
+  <text x="748" y="277" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/connect/* (MCP Tools)</text>
+  <text x="748" y="294" fill="#FAF7F2" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">/analytics/* (Usage)</text>
+
+  <!-- Tier 3: Data & External AI Services -->
+  <rect x="24" y="362" width="912" height="174" rx="12" fill="#26211F" stroke="#433A35" stroke-width="1.5" />
+  <text x="40" y="387" fill="#A69B92" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700">DATA, STORAGE &amp; EXTERNAL AI SERVICES</text>
+
+  <rect x="40" y="402" width="212" height="118" rx="8" fill="#332B28" stroke="#A3B899" stroke-width="1.5" />
+  <text x="54" y="425" fill="#A3B899" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">PostgreSQL 16 (Active)</text>
+  <text x="54" y="445" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">7 Implemented Tables</text>
+  <text x="54" y="463" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">users, preferences, threads,</text>
+  <text x="54" y="479" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">messages, pricing, usage, budgets</text>
+  <text x="54" y="499" fill="#F2B8C6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">+ Auth Tokens (Phase 2.6)</text>
+
+  <rect x="268" y="402" width="212" height="118" rx="8" fill="#332B28" stroke="#E8C77B" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="282" y="425" fill="#E8C77B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">LiteLLM Gateway (P3)</text>
+  <text x="282" y="445" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">Multi-Provider Routing</text>
+  <text x="282" y="463" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Gemini + Groq + Fallbacks</text>
+  <text x="282" y="479" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Token, TTFT &amp; Cost Telemetry</text>
+  <text x="282" y="499" fill="#E8C77B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">Server-only API Credentials</text>
+
+  <rect x="496" y="402" width="208" height="118" rx="8" fill="#332B28" stroke="#E8C77B" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="510" y="425" fill="#E8C77B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">RAG &amp; Storage (P4)</text>
+  <text x="510" y="445" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">pgvector + tsvector RRF</text>
+  <text x="510" y="463" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">S3 / Cloudflare R2 Objects</text>
+  <text x="510" y="479" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Chunking, Rerank &amp; Citations</text>
+  <text x="510" y="499" fill="#E8C77B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">Per-User KB Isolation</text>
+
+  <rect x="720" y="402" width="200" height="118" rx="8" fill="#332B28" stroke="#E8C77B" stroke-width="1.5" stroke-dasharray="5 3" />
+  <text x="734" y="425" fill="#E8C77B" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="700">Agents &amp; Ops (P5)</text>
+  <text x="734" y="445" fill="#FAF7F2" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11">LangGraph + Redis + MCP</text>
+  <text x="734" y="463" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">Distributed Rate Limits &amp; Cache</text>
+  <text x="734" y="479" fill="#A69B92" font-family="ui-sans-serif, system-ui, sans-serif" font-size="10">OpenTelemetry + Langfuse Evals</text>
+  <text x="734" y="499" fill="#E8C77B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10">Bounded Step &amp; Budget Caps</text>
+
+  <!-- Cross-Tier Connectors -->
+  <path d="M 284 150 L 344 150" fill="none" stroke="#A3B899" stroke-width="1.8" marker-end="url(#t-arrow-sage)" />
+  <path d="M 284 221 L 344 221" fill="none" stroke="#F2B8C6" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#t-arrow-pink)" />
+  <path d="M 284 289 L 344 289" fill="none" stroke="#E8C77B" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#t-arrow-gold)" />
+
+  <path d="M 436 316 L 436 346 L 146 346 L 146 398" fill="none" stroke="#A3B899" stroke-width="1.8" marker-end="url(#t-arrow-sage)" />
+  <path d="M 629 316 L 629 346 L 166 346 L 166 398" fill="none" stroke="#F2B8C6" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#t-arrow-pink)" />
+
+  <path d="M 780 316 L 780 348 L 374 348 L 374 398" fill="none" stroke="#E8C77B" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#t-arrow-gold)" />
+  <path d="M 815 316 L 815 348 L 600 348 L 600 398" fill="none" stroke="#E8C77B" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#t-arrow-gold)" />
+  <path d="M 850 316 L 850 398" fill="none" stroke="#E8C77B" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#t-arrow-gold)" />
+</svg>
